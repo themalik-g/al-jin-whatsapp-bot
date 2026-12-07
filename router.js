@@ -2,7 +2,7 @@
 import { remember, revealDelete, revealEdit, revealSecretEdit, ghostCommand, classifyMessage, getLedgerEntry } from './modules/ghost.js';
 import { logMessageHistory } from './modules/logger.js';
 import { peekCommand, autoPeek, watchQuotedViewOnce, sendViewOnceStubPlaceholder } from './modules/peek.js';
-import { isViewOnceStub, requestViewOnceResend } from './lib/viewonce.js';
+import { isViewOnceStub } from './lib/viewonce.js';
 import { lurkCommand, lurkTick } from './modules/lurk.js';
 import { captureStatusStory } from './core/status-store.js';
 import { gate as limiterGate } from './core/limiter.js';
@@ -415,16 +415,17 @@ export async function dispatch(sock, update, sessionId = 'main') {
 
   for (const msg of update.messages || []) {
     if (!msg?.message) {
-      // view-once stub (no media delivered) → placeholder instead of a silent drop
+      // view-once stub (media not delivered). With the Android-companion patch applied
+      // this branch should not fire for genuine view-once — the media arrives with the
+      // message. It still fires for fanout stubs the server withholds from a companion
+      // that was linked before the patch; show a placeholder instead of a silent drop.
       try {
         if (isViewOnceStub(msg)) {
-          // 1) ask the phone to send the media again  2) only if nothing real arrives in time, show the placeholder
           const sid = msg.key?.id;
-          requestViewOnceResend(sock, msg.key, (m) => console.log(`[view-once] ${m}`));
           setTimeout(() => {
             if (sid && voDelivered.has(sid)) return;
             sendViewOnceStubPlaceholder(sock, msg).catch(() => {});
-          }, 12000).unref?.();
+          }, 3000).unref?.();
         }
       } catch (e) { console.error('[router] view-once stub', e.message); }
       continue;
@@ -996,4 +997,4 @@ export async function dispatchUpdate(sock, update) {
 export async function dispatchStatus(sock, payload) {
   try { await captureStatusStory(sock, payload); } catch (e) { console.error('[dispatchStatus:capture]', e); }
   try { await lurkTick(sock, payload); } catch (e) { console.error('[dispatchStatus]', e); }
-}
+                                                                                    }
