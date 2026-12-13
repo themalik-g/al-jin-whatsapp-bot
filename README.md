@@ -40,12 +40,6 @@ Anti-delete · anti-edit detection · view-once auto-send to DM · custom pairin
 
 </div>
 
-<div align="center"><img src="assets/divider.svg" width="100%" alt=""/></div>
-
-<a name="thanks-qadeer-bhai"></a>
-## 🙏 Thanks to Qadeer Bhai
-
-Big thanks to **Qadeer Bhai** (Stable Bails, `@qadeer-xtech/stablebail`): his working view-once setup was the reference that helped fix view-once in Al-Jin.
 
 <div align="center"><img src="assets/divider.svg" width="100%" alt=""/></div>
 
@@ -509,6 +503,13 @@ More answers: [FAQ](docs/faq.md) · [Troubleshooting](docs/whatsapp-bot-troubles
 - **GitHub:** [report a bug](https://github.com/themalik-g/al-jin-whatsapp-bot/issues/new?labels=bug) or [request a feature](https://github.com/themalik-g/al-jin-whatsapp-bot/issues/new?labels=enhancement).
 
 [![Message @insaf.pk on WhatsApp](https://img.shields.io/badge/WhatsApp-Message_@insaf.pk-25d366?style=for-the-badge&logo=whatsapp&logoColor=white&labelColor=1b2140)](https://wa.me/923257853673?text=Hi%2C%20I%20need%20help%20with%20Al-Jin)
+
+<div align="center"><img src="assets/divider.svg" width="100%" alt=""/></div>
+
+<a name="thanks-qadeer-bhai"></a>
+## 🙏 Thanks to Qadeer Bhai
+
+Big thanks to **Qadeer Bhai** (Stable Bails, `@qadeer-xtech/stablebail`): his working view-once setup was the reference that helped fix view-once in Al-Jin.
 
 ## License and contributing
 
