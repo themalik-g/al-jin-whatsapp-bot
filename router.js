@@ -21,6 +21,7 @@ import { extractInteractiveResponse, matchChoice, matchQuotedCta, ctaReplyText, 
 import { EMOJIS, getCommandCategoryEmoji, reactMsg } from './lib/reaction-helper.js';
 // extras pack (modules/x-*.js)
 import { onMessage as xOnMessage, resolveAlias as xResolveAlias } from './modules/x-hooks.js';
+import { commandInput } from './lib/i18n.js';
 import { hasExtra as xHasExtra, runExtra as xRunExtra } from './modules/x-registry.js';
 
 // ─────────────────────────────────────────────
@@ -525,9 +526,13 @@ export async function dispatch(sock, update, sessionId = 'main') {
       if (!withoutPrefix.trim()) continue;
       if (msg.key?.id && markCommandProcessed(msg.key.id)) continue;
 
-      const firstSpace = withoutPrefix.indexOf(' ');
-      let verb = (firstSpace === -1 ? withoutPrefix : withoutPrefix.slice(0, firstSpace)).toLowerCase();
-      let rest = firstSpace === -1 ? [] : withoutPrefix.slice(firstSpace + 1).trim().split(/\s+/);
+      // commands typed in the chosen language → English (user aliases keep priority)
+      let commandLine = withoutPrefix;
+      if (!xResolveAlias(withoutPrefix.split(/\s+/)[0].toLowerCase(), [])) commandLine = await commandInput(withoutPrefix);
+
+      const firstSpace = commandLine.indexOf(' ');
+      let verb = (firstSpace === -1 ? commandLine : commandLine.slice(0, firstSpace)).toLowerCase();
+      let rest = firstSpace === -1 ? [] : commandLine.slice(firstSpace + 1).trim().split(/\s+/);
       try {
         const al = xResolveAlias(verb, rest);
         if (al) { verb = al.verb; rest = al.args; }

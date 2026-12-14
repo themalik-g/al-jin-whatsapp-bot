@@ -234,6 +234,7 @@ export const REGISTRY = [
       c('.menu'),
       c('.usermanual'),
       c('.prefix', true),
+      c('.lang <name|list|reset>', true),
       c('.mode', true),
       c('.replymode <text|poll|list|buttons>', true),
       c('.update', true),

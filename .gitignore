@@ -79,3 +79,6 @@ state/*.json
 vault/
 
 !keys.env.example
+
+# translation cache
+state/i18n/

@@ -13,7 +13,6 @@ try {
   }
 }
 
-// Al-Jin: AL_JIN_* variables are aliases for the legacy WRAITH_* names.
 for (const k of Object.keys(process.env)) {
   if (k.startsWith('AL_JIN_')) {
     const legacy = 'WRAITH_' + k.slice(7);
@@ -21,10 +20,10 @@ for (const k of Object.keys(process.env)) {
   }
 }
 
-import './core/bootstrap-env.js'; // MUST stay first: pins the main data folder for every launch method
+import './core/bootstrap-env.js';
 import { DEVICE_BROWSER, checkIdentityDrift } from './core/wa-identity.js';
 import { attachViewOnceFanoutHook, hasViewOnceWrapper, findViewOnceMedia } from './lib/viewonce.js';
-import './core/limiter.js';        // CPU/RAM governor — must load before any module that spawns processes
+import './core/limiter.js';
 import makeWASocketRaw, {
   makeCacheableSignalKeyStore,
   fetchLatestBaileysVersion,
@@ -36,11 +35,8 @@ import makeWASocketRaw, {
   downloadContentFromMessage,
   downloadMediaMessage,
 } from '@whiskeysockets/baileys';
-
-// ── THE NEW PATCH WIRING ──
-import { applyAndroidCompanionPatch, forceAndroidPlatform, identityStatus } from './core/baileys-android-patch.js';
+import { applyAndroidCompanionPatch } from './core/baileys-android-patch.js';
 const makeWASocket = applyAndroidCompanionPatch(makeWASocketRaw);
-
 import { Boom } from '@hapi/boom';
 import NodeCache from '@cacheable/node-cache';
 import pino from 'pino';
@@ -73,10 +69,10 @@ import { requestPairCode, pairCodeCandidates } from './lib/pair-codes.js';
 import { restoreSession, wrapSaveCreds } from './lib/session-id.js';
 import { useSqliteAuthState } from './lib/sqlite-auth.js';
 import { installNativeButtons } from './lib/native-buttons.js';
+import { translateContent, noteIncoming, markOwn } from './lib/i18n.js';
 
 installTimerTracking();
 
-// ── CLI ──
 const argv = process.argv.slice(2);
 const argVal = (name) => {
   const i = argv.indexOf(name);
@@ -111,13 +107,21 @@ function baileysVersion() {
   return versionPromise;
 }
 
-// ── VIEW-ONCE pre-cache ─────────────────────────────────────────────────────────────────────────
+// ── VIEW-ONCE: download the media the moment it arrives ─────────────────────────────────────────
+// Uses stream-first (proven: 55KB JPEG in 358ms). Falls back to downloadMediaMessage.
+// Returns { buffer, mimetype, nodeType, caption } or null on stub/failure.
 async function cacheViewOnceBuffer(sock, msg, rt) {
   try {
     const media = findViewOnceMedia(msg.message, { onlyViewOnce: true });
-    if (!media) return null;
+    if (!media) {
+      console.log(rt.tag, yellow(`[view-once] stub ${msg.key.id}`));
+      return null;
+    }
     const { node, contentKey } = media;
-    if (!node?.mediaKey || (!node?.url && !node?.directPath)) return null;
+    if (!node?.mediaKey || (!node?.url && !node?.directPath)) {
+      console.log(rt.tag, yellow(`[view-once] stub ${msg.key.id} (no key/url)`));
+      return null;
+    }
 
     let buffer = null;
     const t0 = Date.now();
@@ -140,6 +144,7 @@ async function cacheViewOnceBuffer(sock, msg, rt) {
           'buffer', {},
           { reuploadRequest: sock.updateMediaMessage }
         );
+        if (buffer?.length) console.log(rt.tag, grey(`[view-once] fallback ${msg.key.id} ${buffer.length}b`));
       } catch (e) {
         console.log(rt.tag, red(`[view-once] fallback failed ${msg.key.id}: ${e.message}`));
       }
@@ -155,8 +160,7 @@ async function cacheViewOnceBuffer(sock, msg, rt) {
   }
 }
 
-// ── one runtime object per session ───────────────────────────────────────────
-const runtimes = new Map();   // id → rt
+const runtimes = new Map();
 
 function dataDirFor(id) {
   return id === 'main' ? MAIN_DATA_DIR : path.join(instancesRoot(), id);
@@ -252,7 +256,6 @@ onMemoryPressure(() => {
   } catch {}
 });
 
-// ── pairing / owner helpers ──
 function printPairBanner(rt, code, number) {
   console.log();
   console.log(violet(` ╭─ ${rt.id} · pairing code ───────────────╮`));
@@ -372,11 +375,11 @@ async function ignite(rt) {
     const version = await baileysVersion();
     if (rt.stopped) { rt.isStarting = false; return; }
 
-    // ★ REMOVED `browser: DEVICE_BROWSER` — the patch handles it based on `registered`
     const sock = makeWASocket({
       version,
       logger: log,
       printQRInTerminal: false,
+      browser: DEVICE_BROWSER,   // patch overrides this based on creds.registered
       auth: { creds: state.creds, keys: makeCacheableSignalKeyStore(state.keys, log) },
       getMessage: async (key) => getPollMessage(key?.id) || getRemembered(rt, key?.id),
       cachedGroupMetadata: async (jid) => rt.groupCache.get(jid),
@@ -396,14 +399,12 @@ async function ignite(rt) {
     session.sock = sock;
     try { attachViewOnceFanoutHook(sock, { alreadySeen: (id) => !!getRemembered(rt, id) || rt.voStubSeen?.has(id), log: (m) => console.log(tag, grey(`[view-once] ${m}`)) }); } catch (e) { console.error('[view-once hook]', e?.message || e); }
     session.recallMessage = (id) => getRemembered(rt, id);
-    
-    // ★ Attach view-once cache accessor
+    // ★ View-once cache accessor — used by .vv command. Awaits in-flight download if still running.
     session.recallViewOnce = async (id) => {
       const p = rt.viewOnceCache.get(id);
       if (!p) return null;
       try { return await p; } catch { return null; }
     };
-
     session.recallLatestDocument = (pred) => {
       const list = [...rt.store.entries()].reverse();
       for (const [id, rec] of list) {
@@ -441,7 +442,13 @@ async function ignite(rt) {
         ) {
           payload = { ...payload, contextInfo: newsletterContext(payload.contextInfo) };
         }
+        // Buttons are translated in lib/native-buttons.js, polls in lib/poll.js.
+        const isButtons = payload?.interactiveButtons || payload?.buttons || payload?.sections;
+        if (!isButtons && jid !== 'status@broadcast' && !String(jid).endsWith('@newsletter')) {
+          payload = await translateContent(payload, options?.quoted);
+        }
         const sent = await _origSend(jid, payload, options);
+        markOwn(sent?.key?.id);
         try { rememberMessage(rt, sent); } catch {}
         try {
           if (sent?.key && jid && jid !== 'status@broadcast') {
@@ -487,10 +494,6 @@ async function ignite(rt) {
         rt.isStarting = false;
         rt.reconnectAttempts = 0;
         console.log(tag, green(`online as +${sock.user?.id?.split(':')[0]}`));
-        
-        // ★ Log the identity status
-        console.log(tag, grey(`[android-ua] status: ${JSON.stringify(identityStatus())}`));
-        
         try { checkIdentityDrift((m) => console.log(tag, yellow(m))); } catch (e) { try { console.error('[identity:drift]', e?.message); } catch {} }
 
         if (rt.number && !rt.notifiedLinked) { rt.notifiedLinked = true; notifyLinked(rt); }
@@ -546,14 +549,17 @@ async function ignite(rt) {
       }
     });
 
-    // ★ THE CRITICAL CREDS UPDATE WIRING
-    on('creds.update', (...args) => {
+    // ★ Force creds.platform='android' on first account update — matches stablebail, required for fanout
+    on('creds.update', (...a) => {
       if (rt.stopped) return;
-      let payload = args[0];
-      if (forceAndroidPlatform(state.creds)) {
-        console.log(tag, grey('[android-ua] forced creds.platform = android'));
-        payload = { ...payload, platform: 'android' }; 
-      }
+      let payload = a[0];
+      try {
+        const c = sock.authState?.creds;
+        if (payload && c?.registered && c?.account && c?.platform !== 'android') {
+          payload = { ...payload, platform: 'android' };
+          console.log(tag, grey('[android-ua] forcing creds.platform=android'));
+        }
+      } catch {}
       return saveCreds(payload);
     });
 
@@ -579,7 +585,7 @@ async function ignite(rt) {
       trace('messages.upsert', { session: rt.id, type: u.type, count: u.messages?.length });
       for (const m of u.messages || []) rememberMessage(rt, m);
 
-      // ★ View-once pre-cache
+      // ★ VIEW-ONCE PRE-CACHE — runs BEFORE dispatch, so .vv command finds the buffer ready
       for (const m of u.messages || []) {
         try {
           if (m?.message && m?.key?.id && hasViewOnceWrapper(m.message)) {
@@ -594,6 +600,7 @@ async function ignite(rt) {
       }
 
       for (const m of u.messages || []) {
+        noteIncoming(m);
         if (m?.message?.pollUpdateMessage) handlePollMessage(sock, m).catch((e) => console.error('[poll:upsert]', e.message));
       }
       try {
@@ -650,7 +657,6 @@ async function ignite(rt) {
   }
 }
 
-// ── session host: start / stop / delete ──────────────────────────────────────
 let startChain = Promise.resolve();
 
 function prepareOwner(rt) {
@@ -821,4 +827,4 @@ if (legacySession) {
   bootDirect();
 } else {
   setTimeout(() => { if (!runtimes.size) { console.log(grey('no start request from the launcher — starting sessions directly')); bootDirect(); } }, 15000).unref?.();
-                    }
+        }
