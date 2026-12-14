@@ -58,15 +58,21 @@ export function getReplyMode() {
   // poll              multi-select poll; every newly ticked option runs its command
   // buttons           native-flow buttons (many non-business clients show "Waiting for this message")
   // list              one "Select option" button that opens a list menu to pick from
-  const m = load().replyMode || process.env.WRAITH_REPLY_MODE;
+  //
+  // Cards (buttons / list) are not rendered by every client, so the reply looks "skipped". Text is the
+  // default; a saved mode is honoured only when the owner chose it with .replymode (replyModeSet flag),
+  // so an old stored "list" from the previous default does not keep hiding replies.
+  const st = load();
+  const m = (st.replyModeSet ? st.replyMode : null) || process.env.WRAITH_REPLY_MODE;
   if (m === 'poll') return 'poll';
   if (m === 'buttons') return 'buttons';
-  if (m === 'text') return 'text';
-  return 'list';                // default: a list menu to pick from
+  if (m === 'list') return 'list';
+  return 'text';
 }
 
 export function setReplyMode(mode) {
   const s = load();
   s.replyMode = mode === 'poll' ? 'poll' : mode === 'buttons' ? 'buttons' : mode === 'list' ? 'list' : 'text';
+  s.replyModeSet = true;
   persist();
 }

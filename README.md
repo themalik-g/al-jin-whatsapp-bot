@@ -11,7 +11,7 @@
 </p>
 
 
-**Working view-once on Baileys v7.1.1 · nearly 400 commands · deploys with a single file**
+**Working view-once on Baileys v7.2.1 · nearly 400 commands · deploys with a single file**
 
 Anti-delete · anti-edit detection · view-once auto-send to DM · custom pairing code · native buttons · YouTube, movie, series and book downloaders · scheduling · group management · multi-session · one-command KataBump deploy · Quran and Islamic search
 
@@ -21,10 +21,10 @@ Anti-delete · anti-edit detection · view-once auto-send to DM · custom pairin
 [![Documentation](https://img.shields.io/badge/Browse-Documentation-a78bfa?style=for-the-badge&logo=gitbook&logoColor=white&labelColor=1b2140)](docs/README.md)
 [![Light version](https://img.shields.io/badge/Low_RAM-Al--Jin_Lite-00f0ff?style=for-the-badge&logo=github&logoColor=white&labelColor=1b2140)](https://github.com/themalik-g/al-jin-lite)
 
-[![Version](https://img.shields.io/badge/version-2.3.0-00f0ff?style=flat-square&labelColor=1b2140)](https://github.com/themalik-g/al-jin-whatsapp-bot/releases)
+[![Version](https://img.shields.io/badge/version-2.4.0-00f0ff?style=flat-square&labelColor=1b2140)](https://github.com/themalik-g/al-jin-whatsapp-bot/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-00ff88?style=flat-square&labelColor=1b2140)](LICENSE)
-[![Node.js](https://img.shields.io/badge/node-20%2B-3c873a?style=flat-square&logo=nodedotjs&logoColor=white&labelColor=1b2140)](https://nodejs.org)
-[![Baileys](https://img.shields.io/badge/Baileys-7.1.1-25d366?style=flat-square&logo=whatsapp&logoColor=white&labelColor=1b2140)](https://github.com/WhiskeySockets/Baileys)
+[![Node.js](https://img.shields.io/badge/node-22.13%2B-3c873a?style=flat-square&logo=nodedotjs&logoColor=white&labelColor=1b2140)](https://nodejs.org)
+[![Baileys](https://img.shields.io/badge/Baileys-7.2.1-25d366?style=flat-square&logo=whatsapp&logoColor=white&labelColor=1b2140)](https://github.com/WhiskeySockets/Baileys)
 [![Stars](https://img.shields.io/github/stars/themalik-g/al-jin-whatsapp-bot?style=flat-square&logo=github&labelColor=1b2140&color=ffd700)](https://github.com/themalik-g/al-jin-whatsapp-bot/stargazers)
 [![Forks](https://img.shields.io/github/forks/themalik-g/al-jin-whatsapp-bot?style=flat-square&logo=github&labelColor=1b2140&color=00f0ff)](https://github.com/themalik-g/al-jin-whatsapp-bot/network/members)
 [![Issues](https://img.shields.io/github/issues/themalik-g/al-jin-whatsapp-bot?style=flat-square&labelColor=1b2140&color=ff6b6b)](https://github.com/themalik-g/al-jin-whatsapp-bot/issues)
@@ -76,7 +76,7 @@ Free support, always. Not "free tier". Not "premium support plan". Free. Message
 
 ## Overview
 
-**Al-Jin** is a free, open-source **WhatsApp bot** for Node.js 22.13+, built on the **original [Baileys](https://github.com/WhiskeySockets/Baileys) `v7.1.1`**, with no custom fork. It links to your account through **Linked Devices** with an 8-character pairing code (no QR scan) and runs on your own VPS, PC, phone or hosting panel. It ships with nearly 400 commands: media downloaders, message recovery, scheduling, group moderation, free AI chat, stickers, movies, books and Islamic tools.
+**Al-Jin** is a free, open-source **WhatsApp bot** for Node.js 22.13+, built on the **original [Baileys](https://github.com/WhiskeySockets/Baileys) `v7.2.1`**, with no custom fork. It links to your account through **Linked Devices** with an 8-character pairing code (no QR scan) and runs on your own VPS, PC, phone or hosting panel. It ships with nearly 400 commands: media downloaders, message recovery, scheduling, group moderation, free AI chat, stickers, movies, books and Islamic tools.
 
 Its main strength is how easy it is to deploy: **one file, one command, one pairing code**, on every platform.
 
@@ -87,14 +87,16 @@ Its main strength is how easy it is to deploy: **one file, one command, one pair
 
 ## Built-in features (no custom fork needed)
 
-Many WhatsApp bots need a custom Baileys fork or extra plugins for the good parts. **Al-Jin ships them all built in, on the original upstream Baileys `v7.1.1`**, so you keep upstream security and protocol fixes:
+Many WhatsApp bots need a custom Baileys fork or extra plugins for the good parts. **Al-Jin ships them all built in, on the original upstream Baileys `v7.2.1`**, so you keep upstream security and protocol fixes:
 
 - 🔑 **Custom pairing code**: readable 8-character codes such as `ALMEHTAB` instead of random ones, with automatic fallback.
-- 🔘 **Native buttons**: real WhatsApp interactive buttons, lists, copy and URL buttons, with no button fork. Switch with `.replymode text|poll|buttons`.
-- 👁️ **View-once auto-send to DM**: `.peek auto on` forwards every view-once photo and video to your DM (or the same chat). Works on Baileys 7.1.1.
+- 🔘 **Native buttons**: real WhatsApp interactive buttons, lists, copy and URL buttons, with no button fork. Plain text is the default because it shows on every client; switch with `.replymode text|poll|list|buttons`.
+- 👁️ **View-once auto-send to DM**: `.peek auto on` forwards every view-once photo and video to your DM (or the same chat). Works on Baileys 7.2.1.
 - ✏️ **Anti-edit detection**: see the original text of edited messages, together with anti-delete for text, images, video, documents and voice notes.
 - 🚀 **One-command KataBump deploy** (open to everyone, or try it at [wa.me/insaf.pk](https://wa.me/insaf.pk)): `.kb <api>,<server id>,<number>` wipes a server, installs Al-Jin Lite, sets your number and sends you the pairing code, editing a single progress message at every step.
 - 🔀 **Multi-session**: several WhatsApp numbers from one install (`.addsession`, `.setsession`).
+- 🌐 **135 reply languages**: `.lang urdu`, `.lang hindi`, `.lang arabic` and more. Replies, menus and polls are translated and cached, and commands can be typed in the chosen language.
+- 🎞️ **Stickers with sound**: `.sticker` on a video sends the sticker and then the video's audio, because a WhatsApp sticker cannot hold sound.
 
 <details>
 <summary><b>See the full list of what makes Al-Jin different</b></summary>
@@ -116,8 +118,9 @@ Many WhatsApp bots need a custom Baileys fork or extra plugins for the good part
 | **🔘 Native buttons without a fork** | Interactive buttons, lists, copy and URL buttons built on plain upstream Baileys. |
 | **🚀 One-command KataBump deploy** | `.kb` installs and pairs Al-Jin Lite on a KataBump server from WhatsApp. Test bot: [wa.me/insaf.pk](https://wa.me/insaf.pk). |
 | **🔀 Flawless multi-session** | Run several WhatsApp numbers from one install. |
-| **💬 Three reply modes** | Selection prompts as text, poll or buttons: `.replymode text\|poll\|buttons`. |
-| **🔒 Original Baileys v7.1.1** | No custom fork, so you stay on the upstream security and protocol fixes. |
+| **💬 Four reply modes** | Selection prompts as text (default, shows on every client), poll, list menu or buttons: `.replymode text\|poll\|list\|buttons`. |
+| **🌐 135 languages** | The bot answers in your language: `.lang <name>`, `.lang list`, `.lang reset`. Commands can be typed in that language too. |
+| **🔒 Original Baileys v7.2.1** | No custom fork, so you stay on the upstream security and protocol fixes. |
 | **📖 Built-in manual** | Guide and details of every feature through a WhatsApp list: send `.menu`, or `.usermanual` for the PDF. |
 | **🆓 Fully open source** | MIT licence. No paid tiers, no subscriptions. |
 
@@ -317,7 +320,8 @@ Stuck while deploying? Message the developer on WhatsApp. Support is free and ne
 | Scheduling | `.schedule` for groups, channels and chats, including group open/close | [Features](docs/features.md#scheduling) |
 | Group admin | `.kick` `.promote` `.tagall` `.antilink` `.antispam` `.warn` `.gshield` | [Features](docs/features.md#group-management) |
 | AI and documents | `.jin` `.bot` `.gemini` `.ppt` `.ocr` `.tts` `.subtitle` | [Features](docs/features.md#ai-speech-and-documents) |
-| Stickers and media | `.sticker` `.toimg` `.tomp3` `.textmaker` and more | [Features](docs/features.md#stickers-media-and-fun) |
+| Stickers and media | `.sticker` (video stickers also send the audio) `.toimg` `.tomp3` `.textmaker` and more | [Features](docs/features.md#stickers-media-and-fun) |
+| Languages | `.lang` switches replies to any of 135 languages | [Settings](docs/settings-and-keys.md#bot-language) |
 | Stealth by default | Appears quiet until you switch behaviours on | [Stealth](docs/stealth.md) |
 
 The bot runs without any API key. Optional free keys (Groq, Gemini and others) only make AI and speech faster: [Settings and keys](docs/settings-and-keys.md).
@@ -359,7 +363,7 @@ Everything beyond this page lives in [`docs/`](docs/README.md).
 | Price | Free | Monthly fee | Free |
 | Data location | Your device | Provider's cloud | Your device |
 | Deployment | One file, one command | Sign-up and dashboard | Usually manual |
-| Baileys | Original v7.1.1, unmodified | n/a | Often a custom fork |
+| Baileys | Original v7.2.1, unmodified | n/a | Often a custom fork |
 | View-once on stock Baileys | One of the rare few | Rare even on forks | Fork required |
 | Anti-delete / anti-edit | Built in | Often paid | Varies |
 | View-once saver | Built in | Rare | Varies |
@@ -489,6 +493,33 @@ Yes. Owners add sessions with `.addsession` and remove them with `.delsession`. 
 <br/>
 
 Yes. Cap RAM and downloads with `.ramlimit` and `.dlcap`, or use [Al-Jin Lite](https://github.com/themalik-g/al-jin-lite) on hosts with 256 MB of RAM.
+
+</details>
+
+<details>
+<summary><b>Why does the bot not reply, or why do I only see "Waiting for this message"?</b></summary>
+
+<br/>
+
+Interactive cards (buttons and list menus) are not displayed by every WhatsApp client, so the reply looks skipped. Al-Jin now defaults to **plain text** replies, which work everywhere. If a stored setting from an older version still hides replies, send `.replymode text`. Use `.replymode list` or `.replymode buttons` only if your WhatsApp shows them. Details: [Settings and keys](docs/settings-and-keys.md#reply-modes-text-poll-list-buttons).
+
+</details>
+
+<details>
+<summary><b>Can Al-Jin reply in Urdu, Hindi, Arabic or another language?</b></summary>
+
+<br/>
+
+Yes. The owner sends `.lang urdu` (or any of 135 languages, see `.lang list`). Replies, menus and polls are translated once and cached on disk, and commands can be typed in the chosen language. `.lang reset` goes back to the default, which you can also set with `BOT_LANGUAGE` in `.env` or `index.js`. See [Settings and keys](docs/settings-and-keys.md#bot-language).
+
+</details>
+
+<details>
+<summary><b>Does the sticker maker keep the sound of a video?</b></summary>
+
+<br/>
+
+A WhatsApp sticker is a WebP image and cannot contain audio. When you run `.sticker` on a video that has sound, Al-Jin sends the animated sticker and then the same part of the audio as an audio message. Add `mute` (`.sticker mute`) to skip the audio. GIFs and silent videos send only the sticker.
 
 </details>
 

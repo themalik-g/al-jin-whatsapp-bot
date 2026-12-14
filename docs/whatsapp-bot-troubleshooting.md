@@ -14,7 +14,8 @@
 - Retry counter cache extended to 10 min with `maxMsgRetryCount: 5`
 - Group metadata cache so sender keys reach every participant
 - `react`, `delete`, `edit`, `forward`, `poll` no longer get a newsletter `contextInfo`
-- Default reply mode is now plain text. Enable buttons with `.replymode buttons` or `WRAITH_REPLY_MODE=buttons`
+- Default reply mode is plain text (the code now matches this; an old stored `list` that was never chosen with `.replymode` is ignored). Enable cards with `.replymode list` or `.replymode buttons`, or `WRAITH_REPLY_MODE=buttons`
+- If replies seem skipped, the client is not displaying list or button cards: send `.replymode text`
 
 **If it still happens (stale encryption sessions):**
 1. Stop the bot

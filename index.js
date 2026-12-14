@@ -17,6 +17,12 @@ const BOT_NUMBER = '';
 const SESSION_ID = '';
 const SESSION_API = '';
 
+// ═══════════════════════════════════════════════
+// 🌐 BOT LANGUAGE — code or English name: 'en', 'ur', 'urdu', 'hindi', 'arabic' …
+// BOT_LANGUAGE in .env overrides this, and the .lang command overrides both.
+// ═══════════════════════════════════════════════
+const BOT_LANGUAGE = 'en';
+
 // ─────────────────────────────────────────────
 // Al-Jin · bootstrap launcher (standalone, zero-dep)
 // ─────────────────────────────────────────────
@@ -77,6 +83,7 @@ function loadEnvFile(file) {
 }
 
 loadEnvFile(path.join(__dirname, '.env'));
+process.env.BOT_LANGUAGE_DEFAULT = BOT_LANGUAGE;
 
 // Al-Jin: AL_JIN_* variables are aliases for the legacy WRAITH_* names.
 for (const k of Object.keys(process.env)) {

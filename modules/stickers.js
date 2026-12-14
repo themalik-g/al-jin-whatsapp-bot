@@ -1,6 +1,7 @@
 // ─────────────────────────────────────────────
 // Al-Jin · modules/stickers.js
 //   .sticker (.s)  image / video / GIF  →  WhatsApp sticker (static or animated WebP)
+//                  from a video WITH sound the audio is also sent (stickers can't hold audio) — `mute` skips it
 //   .toimg         sticker              →  image (JPEG; first frame if animated)
 //   .tovid         sticker              →  video (MP4; animated stickers keep their animation)
 //
@@ -55,6 +56,26 @@ function runFfmpeg(args, timeoutMs = 60000) {
       reject(fail(`ffmpeg exited ${code}: ${err.trim().split('\n').pop()}`, why));
     });
   });
+}
+
+/** true when the file has an audio stream (ffmpeg -i prints the streams; no ffprobe needed). */
+function hasAudioStream(inputPath) {
+  return new Promise((resolve) => {
+    let err = '';
+    let child;
+    try { child = spawn(ffmpegPath, ['-hide_banner', '-i', inputPath], { stdio: ['ignore', 'ignore', 'pipe'] }); }
+    catch { return resolve(false); }
+    const timer = setTimeout(() => { try { child.kill('SIGKILL'); } catch {} resolve(false); }, 15000);
+    child.stderr.on('data', (d) => { err = (err + d.toString()).slice(-20000); });
+    child.on('error', () => { clearTimeout(timer); resolve(false); });
+    child.on('close', () => { clearTimeout(timer); resolve(/Stream #\d+:\d+.*: Audio:/.test(err)); });
+  });
+}
+
+/** Extracts the soundtrack (AAC / .m4a), cut to the same length as the sticker so they match. */
+async function extractAudio(inputPath, outputPath, seconds) {
+  await runFfmpeg(['-y', '-v', 'error', ...(seconds ? ['-t', String(seconds)] : []), '-i', inputPath,
+    '-vn', '-c:a', 'aac', '-b:a', '96k', '-ac', '2', outputPath], 60000);
 }
 
 function unwrap(x) {
@@ -126,7 +147,7 @@ async function encodeSticker(inputPath, outputPath, { animated, crop }) {
     for (const q of STATIC_TRIES) {
       await runFfmpeg(['-y', '-v', 'error', '-i', inputPath, '-vf', vf,
         '-c:v', 'libwebp', '-quality', String(q), '-frames:v', '1', '-an', outputPath]);
-      if (sizeOf(outputPath) <= STATIC_LIMIT) return;
+      if (sizeOf(outputPath) <= STATIC_LIMIT) return null;
     }
     throw fail('static sticker still too large', 'the result is too large for a sticker');
   }
@@ -135,7 +156,7 @@ async function encodeSticker(inputPath, outputPath, { animated, crop }) {
       '-vf', `fps=${t.fps},${vf}`,
       '-c:v', 'libwebp', '-loop', '0', '-preset', 'default', '-compression_level', '4',
       '-quality', String(t.quality), '-an', outputPath], 90000);
-    if (sizeOf(outputPath) <= ANIMATED_LIMIT) return;
+    if (sizeOf(outputPath) <= ANIMATED_LIMIT) return t.seconds;   // length the sticker was cut to
   }
   throw fail('animated sticker still too large', 'the animation is too large for a sticker — try a shorter clip');
 }
@@ -149,13 +170,14 @@ export async function stickerCommand(sock, chat, msg, args = []) {
     const media = classify(quoted) || classify(m);
 
     if (!media) {
-      return await reply('🎨 *sticker*\n\nSend or reply to an image, video or GIF with `.sticker` (or `.s`).\nAdd `crop` to fill the whole square: `.sticker crop`');
+      return await reply('🎨 *sticker*\n\nSend or reply to an image, video or GIF with `.sticker` (or `.s`).\nAdd `crop` to fill the whole square: `.sticker crop`\nVideos with sound: the sticker is sent first, then its audio (stickers cannot hold sound). Add `mute` to skip the audio: `.sticker mute`');
     }
     const declared = Number(media.node.fileLength || 0);
     if (declared > MAX_INPUT_BYTES) {
       return await reply('⚠️ That file is too large for a sticker (max 25 MB).');
     }
     const crop = args.some((a) => /^(crop|fill|full)$/i.test(a));
+    const mute = args.some((a) => /^(mute|muted|noaudio|nosound|silent)$/i.test(a));
 
     await queue.add(async () => {
       const id = uid();
@@ -164,12 +186,27 @@ export async function stickerCommand(sock, chat, msg, args = []) {
       files.push(inputPath, outputPath);
 
       await downloadToFile(media.node, media.kind, inputPath);
-      await encodeSticker(inputPath, outputPath, { animated: media.animated, crop });
+      const seconds = await encodeSticker(inputPath, outputPath, { animated: media.animated, crop });
 
       await sock.sendMessage(chat, {
         sticker: { url: outputPath },
         ...(media.animated ? { isAnimated: true } : {}),
       }, { quoted: msg });
+
+      // A sticker (WebP) cannot carry sound. If the source video has audio, send it right after the
+      // sticker as an audio message of the same length. Never fails the sticker itself.
+      if (media.animated && !mute) {
+        const audioPath = path.join(getTmpDir(), `stk_aud_${id}.m4a`);
+        files.push(audioPath);
+        try {
+          if (await hasAudioStream(inputPath)) {
+            await extractAudio(inputPath, audioPath, seconds);
+            if (sizeOf(audioPath) > 0) {
+              await sock.sendMessage(chat, { audio: { url: audioPath }, mimetype: 'audio/mp4', ptt: false }, { quoted: msg });
+            }
+          }
+        } catch (e) { console.error('[sticker:audio]', e?.userMessage || e?.message || e); }
+      }
     });
   } catch (e) {
     console.error('[sticker]', e?.message || e);

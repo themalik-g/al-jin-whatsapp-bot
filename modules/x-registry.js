@@ -13,6 +13,7 @@ import { isGroup, isOwnerMsg, isSenderAdmin, reply } from '../lib/x.js';
 const LOADERS = {
     group: () => import('./x-group.js'),
     bot: () => import('./x-bot.js'),
+    lang: () => import('./x-lang.js'),
     fun: () => import('./x-fun.js'),
     tools: () => import('./x-tools.js'),
     web: () => import('./x-web.js'),
@@ -65,6 +66,8 @@ const TABLE = [
     ['unmutesticker', 'guard', 'unmutesticker', 'admin'],
     ['antiforward', 'guard', 'antiforward', 'admin', 'antifw', 'afw'],
     ['dnd', 'guard', 'dnd', 'admin', 'donotdisturb'],
+    // language
+    ['lang', 'lang', 'lang', 'owner', 'language', 'setlang'],
     // bot control
     ['ban', 'bot', 'ban', 'owner'],
     ['unban', 'bot', 'unban', 'owner'],
