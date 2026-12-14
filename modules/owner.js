@@ -16,6 +16,7 @@ import { getStatusStoriesForUser } from '../core/status-store.js';
 import { currentSessionId, currentSession, bindToSession } from '../core/context.js';
 import { inState } from '../core/paths.js';
 import { requestPairCode, pairCodeCandidates } from '../lib/pair-codes.js';
+import { looksLikeSessionId } from '../lib/session-id.js';
 
 // The shared runtime (start.js) exposes these; every session lives in the same process.
 const host = () => globalThis.__aljinHost || null;
@@ -38,14 +39,77 @@ function mainSessionOnly(sock, chat, msg) {
     return false;
 }
 
+// ── create a session straight from a Session ID (.setsession / .addsession) ─────────────────
+// The ID is downloaded, imported into a NEW instance folder and started — no pairing code needed.
+async function createSessionFromId(sock, chat, msg, rawId, numberArg) {
+    const say = (text) => sock.sendMessage(chat, { text }, { quoted: msg }).catch(() => {});
+    // the command message contains the secret Session ID — remove it from the chat when WhatsApp allows
+    const scrub = () => { try { sock.sendMessage(chat, { delete: msg.key }).catch(() => {}); } catch {} };
+    let newInstDir = null;
+    try {
+        const { fetchSessionSnapshot } = await import('../lib/session-id.js');
+        const { importSnapshot } = await import('../lib/sqlite-auth.js');
+        await say('⏳ Checking the Session ID…');
+        const got = await fetchSessionSnapshot(rawId);
+        if (!got.ok) { scrub(); return say(`❌ ${got.error}`); }
+
+        const digits = String(numberArg || got.number || '').replace(/\D/g, '');
+        if (digits.length < 8 || digits.length > 15) {
+            scrub();
+            return say('❌ Could not read the phone number from this Session ID. Send it again with the number: `.setsession <Session ID> <number>`');
+        }
+
+        const repoRoot = process.env.WRAITH_REPO_ROOT || process.cwd();
+        const instancesDir = path.join(repoRoot, 'instances');
+
+        // never run the same WhatsApp account twice (it would keep logging the other copy out)
+        const mine = String(sock.user?.id || '').split(':')[0].split('@')[0].replace(/\D/g, '');
+        if (got.number && mine && got.number === mine) { scrub(); return say('⚠️ That Session ID is the account this bot is already running on.'); }
+        let maxN = 1;
+        if (fs.existsSync(instancesDir)) {
+            for (const id of fs.readdirSync(instancesDir)) {
+                try { if (!fs.statSync(path.join(instancesDir, id)).isDirectory()) continue; } catch { continue; }
+                const m = /^sess(\d+)$/.exec(id);
+                if (m) maxN = Math.max(maxN, parseInt(m[1], 10));
+                try {
+                    const o = JSON.parse(fs.readFileSync(path.join(instancesDir, id, 'state', 'owner.json'), 'utf8'));
+                    if (id !== 'main' && String(o?.owner || '') === digits) { scrub(); return say(`⚠️ +${digits} already has a session (\`${id}\`). Remove it first with \`.delsession ${id}\`.`); }
+                } catch {}
+            }
+        }
+        const newSessionId = `sess${maxN + 1}`;
+        newInstDir = path.join(instancesDir, newSessionId);
+        const newSessionDir = path.join(newInstDir, 'session');
+        const newStateDir = path.join(newInstDir, 'state');
+        fs.mkdirSync(newSessionDir, { recursive: true });
+        fs.mkdirSync(newStateDir, { recursive: true });
+
+        const keys = importSnapshot(newSessionDir, got.snapshot);
+        fs.writeFileSync(path.join(newStateDir, 'owner.json'), JSON.stringify({ owner: digits }, null, 2));
+        scrub();
+
+        if (host()) {
+            await host().startSession(newSessionId, null);
+            return say(`✅ Session \`${newSessionId}\` for +${digits} created from the Session ID (${keys} keys) and started. No pairing code needed.`);
+        }
+        return say(`✅ Session \`${newSessionId}\` for +${digits} created from the Session ID.\n(Restart the bot to start it).`);
+    } catch (e) {
+        if (newInstDir) { try { fs.rmSync(newInstDir, { recursive: true, force: true }); } catch {} }   // no half-made session left behind
+        scrub();
+        return say(`⚠️ Session ID setup failed: ${e?.message || e}`);
+    }
+}
+
 // ── .addsession / .delsession ────────────────────────────────────────────────
 export async function addsessionCommand(sock, chat, msg, args) {
     if (ownerOnly(sock, chat, msg)) return;
     if (mainSessionOnly(sock, chat, msg)) return;
 
+    if (looksLikeSessionId(args?.[0])) return createSessionFromId(sock, chat, msg, args[0], args[1]);
+
     const rawNumber = args?.[0]?.replace(/\D/g, '');
     if (!rawNumber || rawNumber.length < 10) {
-        return sendWithCta(sock, chat, '❌ Usage: `.addsession <phone_number>`\nExample: `.addsession 923001234567`', { quoted: msg });
+        return sendWithCta(sock, chat, '❌ Usage: `.addsession <phone_number>` or `.addsession <Session ID>`\nExample: `.addsession 923001234567`', { quoted: msg });
     }
 
     const repoRoot = process.env.WRAITH_REPO_ROOT || process.cwd();
@@ -577,6 +641,7 @@ export async function getpairCommand(sock, chat, msg, args) {
 export async function setsessionCommand(sock, chat, msg, args) {
     if (ownerOnly(sock, chat, msg)) return;
     if (mainSessionOnly(sock, chat, msg)) return;
+    if (looksLikeSessionId(args?.[0])) return createSessionFromId(sock, chat, msg, args[0], args[1]);
     try {
         const apn = await import('awesome-phonenumber');
         const parsePhoneNumber = apn.parsePhoneNumber || apn.default;
@@ -624,7 +689,7 @@ export async function setsessionCommand(sock, chat, msg, args) {
 
         const rawNumber = args?.[0]?.replace(/\D/g, '');
         if (!rawNumber) {
-            return sock.sendMessage(chat, { text: '❌ Please provide the owner phone number. Usage: reply to a `creds.json` document with `.setsession <owner_number>`' }, { quoted: msg });
+            return sock.sendMessage(chat, { text: '❌ Please provide the owner phone number. Usage: reply to a `creds.json` document with `.setsession <owner_number>`, or `.setsession <Session ID>`' }, { quoted: msg });
         }
 
         if (!doc) {
