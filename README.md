@@ -11,7 +11,7 @@
 </p>
 
 
-**One of the rare WhatsApp bots with full, working view-once on stock Baileys v7.1.1 · nearly 400 commands · deploys with a single file**
+**Working view-once on Baileys v7.1.1 · nearly 400 commands · deploys with a single file**
 
 Anti-delete · anti-edit detection · view-once auto-send to DM · custom pairing code · native buttons · YouTube, movie, series and book downloaders · scheduling · group management · multi-session · one-command KataBump deploy · Quran and Islamic search
 
@@ -31,7 +31,6 @@ Anti-delete · anti-edit detection · view-once auto-send to DM · custom pairin
 
 <br/>
 
-**[What makes this different](#what-makes-this-different)** &nbsp;•&nbsp;
 **[Deployment](#deployment)** &nbsp;•&nbsp;
 **[Built-in features](#built-in-features-no-custom-fork-needed)** &nbsp;•&nbsp;
 **[Features](#features-at-a-glance)** &nbsp;•&nbsp;
@@ -41,59 +40,6 @@ Anti-delete · anti-edit detection · view-once auto-send to DM · custom pairin
 
 </div>
 
-<div align="center"><img src="assets/divider.svg" width="100%" alt=""/></div>
-
-<a name="what-makes-this-different"></a>
-## 🌟 What makes this different
-
-> **Al-Jin is one of the rare WhatsApp bots in the community with view-once working end-to-end on the original, unmodified Baileys v7.1.1**: no custom fork, no patched library, no "install our special Baileys build" step.
-
-Most bots that do view-once on Baileys today do it one of two ways: they ship a **custom Baileys fork** (`@qadeer-xtech/stablebail`, `redxbailays-v1`, `@outlaw-baileys/baileys`), or they **give up** and only forward view-once messages that the server happens to fan out to them. Al-Jin does neither.
-
-Al-Jin's view-once works **on stock `@whiskeysockets/baileys@7.1.1`**, the same library as every other bot, unchanged, no vendor fork. The identity recipe that makes WhatsApp send real view-once media (rather than an empty stub) is deployed in **your** bot's code, in a file you can read, edit and audit. No mystery package.
-
-**If it ever breaks, you know exactly where to look.** If you want a custom Baileys build, we also credit and recommend **Stable Bails by Qadeer Bhai** below.
-
-<details>
-<summary><b>Why switching to other Baileys forks usually breaks your setup (a real explanation)</b></summary>
-
-<br/>
-
-We tested this extensively across `@qadeer-xtech/stablebail`, `@whiskeysockets/baileys`, `@outlaw-baileys/baileys`, `@outlaw1/baileys`, `redxbailays-v1`, and combinations of stock Baileys with every patch we could find in the community. Here is what often happens when developers try to "just switch to the fork that fixes view-once":
-
-| Problem | What developers hit | Al-Jin's answer |
-|---|---|---|
-| **Forks don't document the exact setup** | You install `@qadeer-xtech/stablebail`, you read the README, you set `browser: Browsers.androidPhone('Chrome')`, and view-once still stubs. The README doesn't tell you about `Browsers.android` vs `androidPhone`, or that `creds.platform='android'` must be forced after pairing, or that `webInfo` must be **removed** on the Android login. | Al-Jin's `core/baileys-android-patch.js` is 90 lines, commented, and does all three things. You can read every line. |
-| **Forks can lag upstream** | Baileys patches a security issue, or WhatsApp changes a handshake, and the fork stays frozen at the version the fork maintainer last touched. Your whole bot is now stale. | Al-Jin uses upstream `7.1.1` directly. When upstream patches, you upgrade: one line in `package.json`, no fork to wait for. |
-| **Forks may add things you didn't ask for** | Some forks may include behaviour you didn't ask for, such as auto-follow or hardcoded invites. Worth auditing before you install. | Al-Jin is open source. Every line is here. Nothing follows anything you didn't ask it to. |
-| **Forks may require pairing a different way** | Some forks only finish pairing through a specific custom code path. Al-Jin supports custom codes (`ALMEHTAB` style) **without a fork**: `scripts/apply-pairing-patch.js` patches the *installed* Baileys, not a vendored copy. | One patch script, applied to whatever Baileys you install. |
-| **"It worked once, then stopped"** | A common report. A fork's identity patch matches an old WhatsApp build. WhatsApp updates, the fork doesn't, and view-once silently reverts to stubs. | Al-Jin's maintainer follows **every** Baileys release. See [Aggressive Update Policy](#-aggressive-update-policy). |
-
-**The honest recommendation:** If you want a custom Baileys build with the maintainer's own patches baked in, use **Stable Bails by Qadeer Bhai**. He is the original author of the identity approach this whole community is built on, and his work deserves the credit. **But if you want every premium feature (view-once, anti-delete, buttons, all 400 commands) running on the original stock Baileys with nothing vendored, Al-Jin is one of the rare options that does that.**
-
-</details>
-
-<div align="center"><img src="assets/divider.svg" width="100%" alt=""/></div>
-
-## 📖 The Story Behind Al-Jin
-
-I am **Malik Mehtab**, a third-year **PharmD student**. I am not a professional software engineer. I am the kind of person who, when something is broken at 2 AM and the docs don't help, will stay up until 6 AM reverse-engineering it from a packet capture.
-
-For weeks, I watched a community of very capable developers fail to get view-once working on stock Baileys. Every one of them had tried the same thing: install a fork, follow the README, run into a stub, ask in a group, get told to "use the special Baileys", install the special Baileys, break something else. The cycle repeated. Very few had the answer that actually works on stock Baileys 7.1.1, because **hardly anyone had proven what stock Baileys actually sends** on the wire versus what a working fork sends.
-
-So I did the boring part. I stood up a forensic test that dumps every field of the login payload before encoding, paired fresh, reconnected with different browser tuples, and diffed the bytes against a known-working build. I lost a phone number to a bad identity attempt (516 stream error, logged out in 4 seconds). I wrote and deleted four patches that all looked plausible and none of which actually worked. I had a mini-bot from **Qadeer Bhai** sitting in a folder the whole time, working, and I kept asking *why*. And then one day the answer was three lines long:
-
-1. `Browsers.androidPhone()` does not exist in stock Baileys, only `Browsers.android()` does.
-2. `Browsers.android()` gives you `platform=ANDROID` but `device=Desktop`. You have to fix `device=Android` yourself, in the proto hook, **on login only**.
-3. `creds.platform` must be forced to `'android'` after registration. Stock Baileys leaves it unset.
-
-That was it. That was the whole thing. View-once works on stock Baileys 7.1.1 with three lines and the right timing. Forks that do this are doing something very similar, but few of them tell you, because most inherited it from someone else and never reverse-engineered it themselves.
-
-**I am telling you.** Every line is in `core/baileys-android-patch.js`. Every line is audited. There is no mystery build. If I'm wrong in three months when WhatsApp changes something, you will be able to read my diff and understand it, because I wrote it to be readable.
-
-I am a **crazy** person about this. Not "crazy" as an insult to others, **crazy** as in: if a feature breaks, I will not sleep until it works again. If a user reports a problem, I will open my laptop in the middle of exam prep to fix it. If Baileys releases a patch, I will have Al-Jin on it the same day. I built this because I love it. I am not building a business. I am not trying to be "the alternative". I am the guy who wrote the fix and then wrote it down so that the next person doesn't have to lose a phone number finding it.
-
-I still lose phone numbers. It's part of the job.
 
 <div align="center"><img src="assets/divider.svg" width="100%" alt=""/></div>
 
@@ -113,23 +59,6 @@ I don't have a release calendar. I have a **fix-on-discovery** policy.
 **I reply.** Not through a form, not through an AI. Through WhatsApp (`@insaf.pk`), through GitHub issues, through the group. If you have a bug, I want to see it. If you have an idea, I want to hear it. If you have a fork and you're stuck on something I've already solved, I will send you the exact code.
 
 **I am not here to compete.** There is room in this community for dozens of working bots. I would rather see a hundred bots that work than one that "owns the market". If another developer wants to use my view-once patch, or my buttons patch, or my pairing patch, take it. MIT license. It is already yours.
-
-<div align="center"><img src="assets/divider.svg" width="100%" alt=""/></div>
-
-<a name="credit-to-qadeer-and-stable-bails"></a>
-## 🙏 Credit to Qadeer Bhai and Stable Bails
-
-**`@qadeer-xtech/stablebail` is the foundation this entire investigation rests on.**
-
-Qadeer Bhai is the owner and developer of **Stable Bails**, and the entire community's understanding of Android-identity view-once starts with his work. Every fork, every "fix", every reverse-engineering effort we did in this project took his library as the ground truth, because his library worked when nothing else did. If you want a **custom Baileys** build that ships with his identity work already baked in, **I highly recommend Stable Bails without reservation**:
-
-```bash
-npm install @qadeer-xtech/stablebail
-```
-
-His repository, his community, his documentation are all worth your time. The fact that Al-Jin does the same thing on stock Baileys is not a replacement for his work; it is a complement to it, built in the open so that the community can see exactly what is happening inside the fix.
-
-Qadeer Bhai: thank you for building the foundation. None of this exists without you.
 
 <div align="center"><img src="assets/divider.svg" width="100%" alt=""/></div>
 
@@ -162,7 +91,7 @@ Many WhatsApp bots need a custom Baileys fork or extra plugins for the good part
 
 - 🔑 **Custom pairing code**: readable 8-character codes such as `ALMEHTAB` instead of random ones, with automatic fallback.
 - 🔘 **Native buttons**: real WhatsApp interactive buttons, lists, copy and URL buttons, with no button fork. Switch with `.replymode text|poll|buttons`.
-- 👁️ **View-once auto-send to DM**: `.peek auto on` forwards every view-once photo and video to your DM (or the same chat). **Works on stock Baileys 7.1.1**, one of the rare bots to ship this without a vendor fork.
+- 👁️ **View-once auto-send to DM**: `.peek auto on` forwards every view-once photo and video to your DM (or the same chat). Works on Baileys 7.1.1.
 - ✏️ **Anti-edit detection**: see the original text of edited messages, together with anti-delete for text, images, video, documents and voice notes.
 - 🚀 **One-command KataBump deploy** (open to everyone, or try it at [wa.me/insaf.pk](https://wa.me/insaf.pk)): `.kb <api>,<server id>,<number>` wipes a server, installs Al-Jin Lite, sets your number and sends you the pairing code, editing a single progress message at every step.
 - 🔀 **Multi-session**: several WhatsApp numbers from one install (`.addsession`, `.setsession`).
@@ -456,24 +385,6 @@ Yes. It is released under the MIT License with no paid tiers. Optional services 
 </details>
 
 <details>
-<summary><b>How does Al-Jin do view-once on stock Baileys while other bots need a fork?</b></summary>
-
-<br/>
-
-The full recipe is in `core/baileys-android-patch.js`, 90 lines, fully commented. It uses three things that stock Baileys doesn't do automatically: (1) `Browsers.android()` on login instead of `Browsers.androidPhone()` (which doesn't exist in stock Baileys), (2) a proto hook that fixes `device=Desktop` to `device=Android` on the login stanza only, and (3) forcing `creds.platform='android'` after registration. Many bots either use a fork with this baked in, or run on stock Baileys and silently stub because one of these three is missing.
-
-</details>
-
-<details>
-<summary><b>Should I use Stable Bails instead?</b></summary>
-
-<br/>
-
-If you want a custom Baileys build with Qadeer Bhai's identity work already baked in, yes, use `@qadeer-xtech/stablebail`. He is the original author of the identity approach this whole community rests on, and his work deserves your support. If you want every premium feature on the original, unmodified Baileys v7.1.1, use Al-Jin.
-
-</details>
-
-<details>
 <summary><b>How fast do you push fixes and updates?</b></summary>
 
 <br/>
@@ -592,6 +503,13 @@ More answers: [FAQ](docs/faq.md) · [Troubleshooting](docs/whatsapp-bot-troubles
 - **GitHub:** [report a bug](https://github.com/themalik-g/al-jin-whatsapp-bot/issues/new?labels=bug) or [request a feature](https://github.com/themalik-g/al-jin-whatsapp-bot/issues/new?labels=enhancement).
 
 [![Message @insaf.pk on WhatsApp](https://img.shields.io/badge/WhatsApp-Message_@insaf.pk-25d366?style=for-the-badge&logo=whatsapp&logoColor=white&labelColor=1b2140)](https://wa.me/923257853673?text=Hi%2C%20I%20need%20help%20with%20Al-Jin)
+
+<div align="center"><img src="assets/divider.svg" width="100%" alt=""/></div>
+
+<a name="thanks-qadeer-bhai"></a>
+## 🙏 Thanks to Qadeer Bhai
+
+Big thanks to **Qadeer Bhai** (Stable Bails, `@qadeer-xtech/stablebail`): his working view-once setup was the reference that helped fix view-once in Al-Jin.
 
 ## License and contributing
 
