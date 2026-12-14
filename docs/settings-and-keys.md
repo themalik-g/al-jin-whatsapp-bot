@@ -62,7 +62,7 @@ Commands typed in the chosen language are converted to English before they run, 
 
 ## Sound stickers
 
-`.sticker` on a video with audio sends a WhatsApp sound sticker when the installed Baileys can encode it (experimental), otherwise the sticker followed by the audio. `.sticker split` forces two messages, `.sticker mute` drops the audio. Set `WA_SOUND_STICKER=0` to turn sound stickers off.
+`.sticker` on a video with audio sends the sticker and, right after it, its sound as an audio message. `.sticker mute` drops the audio. `.sticker native` (or `WA_SOUND_STICKER=1`) tries WhatsApp's native sound-sticker format instead (experimental). `WA_SOUND_STICKER=0` disables the native format completely.
 
 ## Plugin settings (v2.3.0)
 

@@ -4,7 +4,7 @@
 
 ## Sound sticker does not play
 
-Sound stickers are experimental and older WhatsApp apps may not play them. Use `.sticker split` for one chat command, or set `WA_SOUND_STICKER=0`.
+By default `.sticker` sends the sticker and then its sound as an audio message. The native sound-sticker format (`.sticker native` or `WA_SOUND_STICKER=1`) is experimental and WhatsApp may show it as a plain sticker: drop `native` / remove `WA_SOUND_STICKER=1` to go back to the reliable way. If the sound is missing, the bot now says why in the chat.
 
 ## The bot logged out: where did my session go?
 
