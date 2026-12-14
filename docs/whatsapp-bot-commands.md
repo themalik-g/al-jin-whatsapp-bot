@@ -365,7 +365,7 @@ Speech-to-text tries Groq, Gemini, Deepgram and OpenAI in turn; keys are optiona
 
 | Command | Description |
 |---|---|
-| `.sticker` / `.s` | Image, video or GIF → sticker (static or animated) |
+| `.sticker` / `.s` | Image, video or GIF → sticker (static or animated). A video with sound also sends its audio after the sticker; `crop` fills the square, `mute` skips the audio |
 | `.toimg` / `.tovid` | Sticker → image / video |
 | `.take` (`.steal`) | Re-pack a sticker with your pack name and author |
 | `.stickercrop` (`.scrop`) / `.circle` | Square-crop or circle-crop a sticker |
@@ -456,7 +456,8 @@ Admin commands need the bot to be a group admin to delete or remove. Admins and 
 | `.setcmd` / `.delcmd` / `.cmds` | Custom command aliases |
 | `.cpu` / `.ram` / `.rom` / `.cpulimit` / `.ramlimit` | System usage and limits |
 | `.dlcap` | Download size and quality limits |
-| `.replymode text\|poll\|buttons` | Choose how selection prompts appear |
+| `.replymode text\|poll\|list\|buttons` | Choose how selection prompts appear (default: text) |
+| `.lang <name\|list\|commands\|reset>` | Change the bot's reply language (135 languages) |
 | `.imenu` | Menu preview image settings |
 | `.cleartmp` / `.clearsession` / `.shutdown` | Maintenance: clear temp files, remove stale session files, stop the bot |
 | `.save` | Reply to a message, photo, video or status to save it |

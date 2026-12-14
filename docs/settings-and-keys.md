@@ -33,13 +33,32 @@ One owner command controls every download:
 
 Files above the document threshold are sent as documents, which WhatsApp handles more reliably for large videos.
 
-## Reply modes: text, poll, buttons
+## Reply modes: text, poll, list, buttons
 
-Commands that ask you to choose something (movie results, book lists, menus) can answer in three ways. The owner switches with `.replymode`:
+Commands that ask you to choose something (movie results, book lists, menus) can answer in four ways. The owner switches with `.replymode`:
 
-- `.replymode text` — numbered list, reply with the number (default, works everywhere)
+- `.replymode text` — numbered list, reply with the number (**default**, works on every client)
 - `.replymode poll` — a poll; every ticked option runs and the poll is deleted when its time is up
+- `.replymode list` — one "Select option" button that opens a list menu (some clients cannot display it)
 - `.replymode buttons` — native WhatsApp buttons (some clients show "Waiting for this message")
+
+**Replies missing?** Cards (list and buttons) are not rendered by every WhatsApp client, so the answer can look skipped. Text is the default for that reason. A mode you set with `.replymode` is kept; a mode stored by an older version that was never set by you is ignored, so upgraded bots start on text. Set the environment variable `WRAITH_REPLY_MODE` (or `AL_JIN_REPLY_MODE`) to choose another default.
+
+A few messages whose whole point is a one-tap button (copy code, open link) are still sent as real buttons in every mode.
+
+## Bot language
+
+Al-Jin can answer in 135 languages. English needs no work. For any other language each line is translated once (Google, with MyMemory as fallback) and cached on disk in `state/i18n/`; if translation fails the original English is sent, so the bot never breaks.
+
+| Command | What it does |
+|---|---|
+| `.lang` | Show the current language |
+| `.lang urdu` (or `ur`, `hindi`, `arabic`, `español` …) | Change language (owner) |
+| `.lang list` | List all 135 languages |
+| `.lang commands` | Show command names in your language |
+| `.lang reset` | Back to the default |
+
+Commands typed in the chosen language are converted to English before they run, and numbers in Urdu, Arabic, Hindi or Bengali digits are understood in menus. Priority: `.lang` command, then `BOT_LANGUAGE` in `.env`, then `BOT_LANGUAGE` in `index.js`, then English.
 
 ## Plugin settings (v2.3.0)
 

@@ -39,7 +39,13 @@ Yes. `-s <season>` selects a season, `-ep <number>` an episode, and `-full` send
 Yes. `.jin` and `.bot` use free models with automatic fallbacks; API keys are optional.
 
 **Can it make stickers from videos and GIFs?**
-Yes. `.sticker` handles images, videos and GIFs; `.toimg` and `.tovid` convert stickers back.
+Yes. `.sticker` handles images, videos and GIFs; `.toimg` and `.tovid` convert stickers back. A WhatsApp sticker cannot contain sound, so for a video with audio the bot sends the sticker and then the audio as a second message. `.sticker mute` skips it.
+
+**Can the bot reply in my language?**
+Yes. The owner sends `.lang <language>` (135 supported, `.lang list` shows them). See [Settings and keys](./settings-and-keys.md#bot-language).
+
+**The bot does not answer, or I see "Waiting for this message". What now?**
+Send `.replymode text`. Buttons and list menus are not shown by every WhatsApp client; text replies work everywhere and are the default.
 
 **Is it safe?**
 It uses the official multi-device protocol through Baileys, but any unofficial client carries some risk of account restrictions. Use it responsibly and avoid spam.

@@ -21,6 +21,7 @@ import { extractInteractiveResponse, matchChoice, matchQuotedCta, ctaReplyText, 
 import { EMOJIS, getCommandCategoryEmoji, reactMsg } from './lib/reaction-helper.js';
 // extras pack (modules/x-*.js)
 import { onMessage as xOnMessage, resolveAlias as xResolveAlias } from './modules/x-hooks.js';
+import { commandInput } from './lib/i18n.js';
 import { hasExtra as xHasExtra, runExtra as xRunExtra } from './modules/x-registry.js';
 
 // ─────────────────────────────────────────────
@@ -525,9 +526,13 @@ export async function dispatch(sock, update, sessionId = 'main') {
       if (!withoutPrefix.trim()) continue;
       if (msg.key?.id && markCommandProcessed(msg.key.id)) continue;
 
-      const firstSpace = withoutPrefix.indexOf(' ');
-      let verb = (firstSpace === -1 ? withoutPrefix : withoutPrefix.slice(0, firstSpace)).toLowerCase();
-      let rest = firstSpace === -1 ? [] : withoutPrefix.slice(firstSpace + 1).trim().split(/\s+/);
+      // commands typed in the chosen language → English (user aliases keep priority)
+      let commandLine = withoutPrefix;
+      if (!xResolveAlias(withoutPrefix.split(/\s+/)[0].toLowerCase(), [])) commandLine = await commandInput(withoutPrefix);
+
+      const firstSpace = commandLine.indexOf(' ');
+      let verb = (firstSpace === -1 ? commandLine : commandLine.slice(0, firstSpace)).toLowerCase();
+      let rest = firstSpace === -1 ? [] : commandLine.slice(firstSpace + 1).trim().split(/\s+/);
       try {
         const al = xResolveAlias(verb, rest);
         if (al) { verb = al.verb; rest = al.args; }
@@ -920,7 +925,7 @@ export async function dispatch(sock, update, sessionId = 'main') {
               await sock.sendMessage(chat, { text: `✅ Reply mode set to *${modeArg}*` }, { quoted: msg });
             } else {
               const cur = getReplyMode();
-              await sock.sendMessage(chat, { text: `ℹ️ Current reply mode: *${cur}*\n\nUsage:\n• \`${prefix}replymode text\` — numbered replies\n• \`${prefix}replymode poll\` — multi-select poll: every newly ticked option runs; the poll stays open and is deleted when its time is up\n• \`${prefix}replymode list\` — one \"Select option\" button that opens a list menu to pick from (default)\n• \`${prefix}replymode buttons\` — native buttons (may show "Waiting for this message" on some clients)` }, { quoted: msg });
+              await sock.sendMessage(chat, { text: `ℹ️ Current reply mode: *${cur}*\n\nUsage:\n• \`${prefix}replymode text\` — numbered replies (default, works on every client)\n• \`${prefix}replymode poll\` — multi-select poll: every newly ticked option runs; the poll stays open and is deleted when its time is up\n• \`${prefix}replymode list\` — one \"Select option\" button that opens a list menu to pick from (may not display on some clients)\n• \`${prefix}replymode buttons\` — native buttons (may show "Waiting for this message" on some clients)` }, { quoted: msg });
             }
             break;
           }

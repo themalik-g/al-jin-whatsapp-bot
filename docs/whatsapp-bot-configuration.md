@@ -73,7 +73,8 @@ Al-Jin runs without any key. Each key only makes a feature faster or unlocks an 
 | Max size of one download | `.dlcap 800` / `.dlcap 1gb` (env `WRAITH_MAX_DOWNLOAD_MB`) | 500 MB, ceiling 2000 MB |
 | Max video quality | `.dlcap quality 720` (env `WRAITH_VIDEO_HEIGHT`) | 480p |
 | Send as document above | env `WRAITH_VIDEO_AS_DOC_MB` | 64 MB |
-| Reply mode | `.replymode text\|poll\|buttons` (env `WRAITH_REPLY_MODE`) | text |
+| Reply mode | `.replymode text\|poll\|list\|buttons` (env `WRAITH_REPLY_MODE`) | text |
+| Bot language | `.lang <name>` (env `BOT_LANGUAGE`, or `BOT_LANGUAGE` in `index.js`) | English |
 | Poll lifetime | env `AL_JIN_POLL_TTL_MS` | 60000 ms |
 | APK size limit | env `APK_MAX_MB` (otherwise `.dlcap` applies) | `.dlcap` |
 

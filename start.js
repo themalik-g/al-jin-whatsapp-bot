@@ -73,6 +73,7 @@ import { requestPairCode, pairCodeCandidates } from './lib/pair-codes.js';
 import { restoreSession, wrapSaveCreds } from './lib/session-id.js';
 import { useSqliteAuthState } from './lib/sqlite-auth.js';
 import { installNativeButtons } from './lib/native-buttons.js';
+import { translateContent, noteIncoming, markOwn } from './lib/i18n.js';
 
 installTimerTracking();
 
@@ -441,7 +442,13 @@ async function ignite(rt) {
         ) {
           payload = { ...payload, contextInfo: newsletterContext(payload.contextInfo) };
         }
+        // Buttons are translated in lib/native-buttons.js, polls in lib/poll.js.
+        const isButtons = payload?.interactiveButtons || payload?.buttons || payload?.sections;
+        if (!isButtons && jid !== 'status@broadcast' && !String(jid).endsWith('@newsletter')) {
+          payload = await translateContent(payload, options?.quoted);
+        }
         const sent = await _origSend(jid, payload, options);
+        markOwn(sent?.key?.id);
         try { rememberMessage(rt, sent); } catch {}
         try {
           if (sent?.key && jid && jid !== 'status@broadcast') {
@@ -594,6 +601,7 @@ async function ignite(rt) {
       }
 
       for (const m of u.messages || []) {
+        noteIncoming(m);
         if (m?.message?.pollUpdateMessage) handlePollMessage(sock, m).catch((e) => console.error('[poll:upsert]', e.message));
       }
       try {

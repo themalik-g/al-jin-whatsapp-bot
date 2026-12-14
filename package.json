@@ -1,6 +1,6 @@
 {
   "name": "al-jin-whatsapp-bot",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "description": "Al-Jin — free open-source WhatsApp multi-device bot (Baileys v7): anti-delete, view-once reveal, status saver, YouTube downloader, Gemini AI, group admin.",
   "keywords": [
     "al-jin",
@@ -52,7 +52,7 @@
     "@hapi/boom": "^10.0.1",
     "@lzwme/m3u8-dl": "^1.10.0",
     "@postfetch/core": "npm:@jsr/postfetch__core@^0.6.0",
-    "@whiskeysockets/baileys": "7.1.1",
+    "@whiskeysockets/baileys": "7.2.1",
     "awesome-phonenumber": "^7.8.0",
     "bwip-js": "^4.11.4",
     "dotenv": "^16.4.7",

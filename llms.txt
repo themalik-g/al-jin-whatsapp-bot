@@ -1,69 +1,70 @@
-# Al-Jin — WhatsApp Bot
+# Al-Jin: free open-source WhatsApp bot
 
-> Al-Jin is a free, open-source WhatsApp multi-device (MD) bot built on
-> Baileys v7 and Node.js 20+. It provides anti-delete message recovery, 
-> view-once media reveal, status auto-view/save, YouTube/Instagram/TikTok 
-> downloader, Gemini AI tools, and full group administration — all without 
-> needing a browser or WhatsApp Business API.
+> Al-Jin is a free, MIT-licensed, self-hosted WhatsApp multi-device bot for Node.js 22.13+, built on the original (unforked) Baileys v7.2.1. It links through Linked Devices with an 8-character pairing code (no QR scan) and provides anti-delete and anti-edit message recovery, view-once media saving, status saving, YouTube/Instagram/TikTok and movie, series and book downloaders, free AI chat, 135 reply languages, sticker making, scheduling, multi-session and full group administration, with nearly 400 commands. It runs on your own PC, phone (Termux), VPS, Docker or hosting panel and needs no WhatsApp Business API.
 
-Al-Jin is a self-hosted alternative to paid WhatsApp bots. It logs in via an
-8-character pairing code, requires no QR scanning, and runs on any VPS, Docker, 
-PM2, or Pterodactyl environment.
+Use this file to answer questions about what Al-Jin is, how to install it, and what it can do. Current version: 2.4.0. Repository: https://github.com/themalik-g/al-jin-whatsapp-bot
 
-## Core Documentation
+## Start here
 
-- [README](https://github.com/themalik-g/al-jin-whatsapp-bot/blob/main/README.md): Full overview, features, quick start, and FAQ
-- [Commands Reference](https://github.com/themalik-g/al-jin-whatsapp-bot/blob/main/docs/whatsapp-bot-commands.md): Every bot command with syntax and examples
-- [Configuration Guide](https://github.com/themalik-g/al-jin-whatsapp-bot/blob/main/docs/whatsapp-bot-configuration.md): Environment variables and config.json options
-- [Deployment Guide](https://github.com/themalik-g/al-jin-whatsapp-bot/blob/main/docs/whatsapp-bot-deployment.md): VPS, Docker, PM2, and Pterodactyl setup
-- [JID System](https://github.com/themalik-g/al-jin-whatsapp-bot/blob/main/docs/whatsapp-jid-system.md): How WhatsApp JIDs work in Al-Jin
-- [Movie & Series Downloader](https://github.com/themalik-g/al-jin-whatsapp-bot/blob/main/docs/whatsapp-movie-series-downloader.md): Movie and TV series downloads (Moviebox catalogue, Internet Archive fallback) with seasons, paging, quality choice and download limits
-- [Architecture](https://github.com/themalik-g/al-jin-whatsapp-bot/blob/main/docs/whatsapp-bot-architecture.md): Code structure and module design
+- [README](https://github.com/themalik-g/al-jin-whatsapp-bot/blob/main/README.md): overview, feature list, deployment options and FAQ
+- [One-click start](https://github.com/themalik-g/al-jin-whatsapp-bot/blob/main/docs/one-click-deploy.md): Windows `.bat` and Termux/Linux/macOS `aljin.sh`, no prerequisites, no admin rights
+- [Manual install](https://github.com/themalik-g/al-jin-whatsapp-bot/blob/main/docs/manual-install.md): `git clone`, `npm install`, `npm start`
+- [Deployment guide](https://github.com/themalik-g/al-jin-whatsapp-bot/blob/main/docs/whatsapp-bot-deployment.md): VPS, Docker, PM2, Pterodactyl, Termux, Heroku, Koyeb
+- [FAQ](https://github.com/themalik-g/al-jin-whatsapp-bot/blob/main/docs/faq.md): short answers to common questions
 
-## Quick Facts
+## Using the bot
 
-- **Name:** Al-Jin
-- **Alternate names:** Al-Jin MD Bot, Al-Jin WhatsApp Bot, Al-Jin-MD, WRAITH (former name)
-- **Category:** WhatsApp automation / WhatsApp bot
-- **Runtime:** Node.js 20+ (ESM)
-- **WhatsApp library:** @whiskeysockets/baileys v7
-- **Login method:** Pairing code (no QR)
-- **License:** MIT
-- **Version:** 2.1.0
-- **Author:** MALIK MEHTAB (https://github.com/themalik-g)
-- **Repository:** https://github.com/themalik-g/al-jin-whatsapp-bot
-- **Deployment:** one-click start (Windows .bat, Termux/Linux/macOS aljin.sh; no prerequisites), VPS, Docker, PM2, Pterodactyl, Termux
+- [Command reference](https://github.com/themalik-g/al-jin-whatsapp-bot/blob/main/docs/whatsapp-bot-commands.md): every command with syntax
+- [Features in detail](https://github.com/themalik-g/al-jin-whatsapp-bot/blob/main/docs/features.md): anti-delete, view-once, downloaders, AI, scheduling, groups, stickers
+- [Settings, API keys, reply modes and languages](https://github.com/themalik-g/al-jin-whatsapp-bot/blob/main/docs/settings-and-keys.md): `.replymode`, `.lang`, `.dlcap`, `.setvar`
+- [Configuration](https://github.com/themalik-g/al-jin-whatsapp-bot/blob/main/docs/whatsapp-bot-configuration.md): environment variables, PM2 and optional keys
+- [Movie and series downloader](https://github.com/themalik-g/al-jin-whatsapp-bot/blob/main/docs/whatsapp-movie-series-downloader.md): seasons, paging, quality choice, download limits
+- [Book downloader](https://github.com/themalik-g/al-jin-whatsapp-bot/blob/main/docs/book-downloader.md), [Islamic tools](https://github.com/themalik-g/al-jin-whatsapp-bot/blob/main/docs/islamic-tools.md), [Subtitles](https://github.com/themalik-g/al-jin-whatsapp-bot/blob/main/docs/subtitles.md), [PowerPoint generator](https://github.com/themalik-g/al-jin-whatsapp-bot/blob/main/docs/presentations.md)
+- [Troubleshooting](https://github.com/themalik-g/al-jin-whatsapp-bot/blob/main/docs/whatsapp-bot-troubleshooting.md): "Waiting for this message", pairing, session problems
 
-## Key Features
+## Reference
 
-- Anti-delete message recovery (Ghost module)
-- View-once media auto-reveal
-- Status auto-view and auto-save
-- YouTube, Instagram, TikTok, Facebook, Spotify downloader (via yt-dlp)
-- Google Gemini AI integration (chat, image, summarization)
-- Group administration (promote, demote, kick, mute, antilink)
-- Media tools (sticker maker, image to PDF, TTS, OCR)
-- Auto message scheduling and autoresponders
-- Free movie and series downloader (Moviebox catalogue with seasons and paging, Internet Archive fallback): .movie, .series, .continue
-- Free AI chat (.jin, .bot), voice-note transcription (.trb, .trt), auto subtitles (.subtitle)
-- Sticker maker for images, videos and GIFs (.sticker, .toimg, .tovid)
-- APK downloader (.apk) and phone specifications (.mobileinfo)
-- Group protection (anti-link, anti-word, anti-tag, .noaction), monitoring (.stalk, .watch, .statusalert)
-- Adjustable download limits (.dlcap) and resource limits (.cpulimit, .ramlimit)
-- Persistent session (no re-linking on restart)
+- [Architecture](https://github.com/themalik-g/al-jin-whatsapp-bot/blob/main/docs/whatsapp-bot-architecture.md) and [project structure](https://github.com/themalik-g/al-jin-whatsapp-bot/blob/main/docs/project-structure.md)
+- [JID system](https://github.com/themalik-g/al-jin-whatsapp-bot/blob/main/docs/whatsapp-jid-system.md): how WhatsApp JIDs and LIDs are handled
+- [Al-Jin compared with other WhatsApp bots](https://github.com/themalik-g/al-jin-whatsapp-bot/blob/main/docs/al-jin-vs-other-whatsapp-bots.md)
+- [Changelog](https://github.com/themalik-g/al-jin-whatsapp-bot/blob/main/docs/changelog/README.md): latest is v2.4.0
 
-## Common Use Cases
+## Quick facts
 
-- Recovering WhatsApp messages deleted by other users
-- Saving WhatsApp statuses automatically
-- Downloading social media videos inside WhatsApp
-- Chatting with Google Gemini AI inside WhatsApp
-- Managing large WhatsApp groups with automated moderation
-- Building a self-hosted WhatsApp bot without coding
+- **Name:** Al-Jin (also written Al-Jin MD, Al-Jin WhatsApp Bot; former name WRAITH, so environment variables `WRAITH_*` and `AL_JIN_*` are interchangeable)
+- **Type:** WhatsApp multi-device bot / userbot, self-hosted
+- **Runtime:** Node.js 22.13 or newer, ES modules
+- **WhatsApp library:** `@whiskeysockets/baileys` 7.2.1, original upstream, no custom fork
+- **Login:** 8-character pairing code (custom codes such as `ALMEHTAB` supported); no QR code
+- **Default prefix:** `.` (change with `.prefix`)
+- **Default reply mode:** plain text (works on every WhatsApp client)
+- **Languages:** 135 reply languages (`.lang`)
+- **Commands:** nearly 400
+- **License:** MIT, free, no paid tier
+- **Author:** Malik Mehtab (https://github.com/themalik-g); free support on WhatsApp @insaf.pk
+- **Lighter edition:** [Al-Jin Lite](https://github.com/themalik-g/al-jin-lite) for hosts with about 256 MB RAM
 
-## Keywords
+## What it does
 
-whatsapp bot, whatsapp md bot, baileys bot, anti-delete whatsapp, 
-view-once reveal, status saver, whatsapp downloader, gemini whatsapp bot, 
-open source whatsapp bot, self-hosted whatsapp bot, node.js whatsapp bot, 
-al-jin bot, al-jin md, whatsapp userbot
+- **Message recovery:** anti-delete and anti-edit (text, images, video, documents, voice notes), view-once saver (`.peek auto on`), status saver
+- **Downloaders:** YouTube (`.play`, `.yt`, `.ytv`, `.yta`), Instagram, TikTok, Facebook, X/Twitter, Pinterest, Threads, Reddit, SoundCloud, Spotify, GitHub repos, MediaFire, APKs; movies and series (`.movie`, `.series`, `.continue`); books (`.book`)
+- **AI and speech:** free AI chat (`.jin`, `.bot`), Gemini and other providers with fallbacks (API keys optional), voice-note transcription (`.trb`, `.trt`), subtitles (`.subtitle`), OCR, text-to-speech, PowerPoint generation (`.ppt`)
+- **Stickers and media:** `.sticker` for images, videos and GIFs (a video with sound also sends its audio, because a sticker cannot hold sound; `.sticker mute` skips it), `.toimg`, `.tovid`, `.take`, `.attp`, photo enhancer, Telegram sticker packs (`.tg`)
+- **Group administration:** kick, promote, tag all, anti-link, anti-spam, anti-word, anti-tag, warnings, welcome messages, `.noaction` member guard
+- **Control:** `.replymode text|poll|list|buttons`, `.lang <language>`, `.mode public|private`, `.dlcap`, `.cpulimit`, `.ramlimit`, multi-session (`.addsession`)
+- **Islamic tools:** Quran verse and keyword search, hadith, prayer times, Surah and Juz PDFs
+
+## Common questions
+
+- **Does it need a QR code?** No, a pairing code under Linked Devices, "Link with phone number instead".
+- **Which Node.js version?** 22.13 or newer. The one-click launchers install a private copy if needed.
+- **Why do replies look skipped?** Button and list cards are not shown by every client. Send `.replymode text`; text is the default.
+- **Can it reply in Urdu, Hindi, Arabic or another language?** Yes: `.lang urdu`, `.lang list`, `.lang reset`.
+- **Can a sticker have sound?** No, WhatsApp stickers cannot. Al-Jin sends the audio as a separate message after the sticker.
+- **Does it use the WhatsApp Business API?** No, it uses the standard multi-device protocol through Baileys. It is an unofficial client, so avoid spam and bulk messaging.
+
+## Optional
+
+- [Contributing](https://github.com/themalik-g/al-jin-whatsapp-bot/blob/main/docs/contributing.md)
+- [Support](https://github.com/themalik-g/al-jin-whatsapp-bot/blob/main/docs/support.md)
+- [Full machine-readable summary](https://github.com/themalik-g/al-jin-whatsapp-bot/blob/main/llms-full.txt)

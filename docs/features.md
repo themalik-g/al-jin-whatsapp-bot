@@ -93,7 +93,7 @@ Run several WhatsApp numbers from one install: `.addsession <number>` and `.dels
 
 ## Reply modes
 
-Selection prompts (movie results, book lists, menus) can appear as a numbered text list, a poll or native buttons. Owner command: `.replymode text|poll|buttons`.
+Selection prompts (movie results, book lists, menus) can appear as a numbered text list (default, works on every client), a poll, a list menu or native buttons. Owner command: `.replymode text|poll|list|buttons`. If replies look skipped, send `.replymode text`: cards are not shown by every client. See [Settings and keys](./settings-and-keys.md#reply-modes-text-poll-list-buttons).
 
 ## Resource limits
 
@@ -107,6 +107,8 @@ Selection prompts (movie results, book lists, menus) can appear as a numbered te
 ## Stickers, media and fun
 
 - `.sticker` `.toimg` `.tovid` `.take` `.stickercrop` `.circle` `.attp` `.meme`
+- Video stickers keep their sound: `.sticker` on a video sends the animated sticker, then the audio as a separate message (a WhatsApp sticker cannot hold audio). `.sticker mute` sends the sticker only.
+- Languages: `.lang urdu`, `.lang hindi`, `.lang list` … the bot replies in any of 135 languages ([details](./settings-and-keys.md#bot-language)).
 - `.tomp3` `.vn` `.trim` `.compress` `.speed` `.8d` `.bassboost`
 - 50+ text effects via `.textmaker`; games such as `.tictactoe` `.hangman` `.trivia`
 
