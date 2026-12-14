@@ -582,7 +582,7 @@ export async function setsessionCommand(sock, chat, msg, args) {
         const parsePhoneNumber = apn.parsePhoneNumber || apn.default;
         // Unwrap wrapper layers (ephemeral / view-once / edited / caption wrappers).
         const WRAPS = ['ephemeralMessage', 'viewOnceMessage', 'viewOnceMessageV2', 'viewOnceMessageV2Extension',
-            'documentWithCaptionMessage', 'editedMessage', 'deviceSentMessage'];
+            'documentWithCaptionMessage', 'editedMessage', 'deviceSentMessage', 'audioStickerMessage'];
         const unwrap = (m) => {
             for (let i = 0; i < 6 && m; i++) {
                 const k = WRAPS.find((w) => m[w]?.message);

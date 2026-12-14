@@ -39,7 +39,7 @@ Yes. `-s <season>` selects a season, `-ep <number>` an episode, and `-full` send
 Yes. `.jin` and `.bot` use free models with automatic fallbacks; API keys are optional.
 
 **Can it make stickers from videos and GIFs?**
-Yes. `.sticker` handles images, videos and GIFs; `.toimg` and `.tovid` convert stickers back. A WhatsApp sticker cannot contain sound, so for a video with audio the bot sends the sticker and then the audio as a second message. `.sticker mute` skips it.
+Yes. `.sticker` handles images, videos and GIFs; `.toimg` and `.tovid` convert stickers back. A video with audio becomes a WhatsApp sound sticker when the installed Baileys can encode it (experimental), otherwise the sticker is followed by the audio. `.sticker split` forces two messages and `.sticker mute` skips the audio.
 
 **Can the bot reply in my language?**
 Yes. The owner sends `.lang <language>` (135 supported, `.lang list` shows them). See [Settings and keys](./settings-and-keys.md#bot-language).

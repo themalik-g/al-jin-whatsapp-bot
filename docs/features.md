@@ -107,10 +107,16 @@ Selection prompts (movie results, book lists, menus) can appear as a numbered te
 ## Stickers, media and fun
 
 - `.sticker` `.toimg` `.tovid` `.take` `.stickercrop` `.circle` `.attp` `.meme`
-- Video stickers keep their sound: `.sticker` on a video sends the animated sticker, then the audio as a separate message (a WhatsApp sticker cannot hold audio). `.sticker mute` sends the sticker only.
+- A video with audio becomes a WhatsApp sound sticker when the installed Baileys can encode it (experimental), otherwise the sticker is followed by the audio. `.sticker split` forces two messages and `.sticker mute` skips the audio.
 - Languages: `.lang urdu`, `.lang hindi`, `.lang list` … the bot replies in any of 135 languages ([details](./settings-and-keys.md#bot-language)).
 - `.tomp3` `.vn` `.trim` `.compress` `.speed` `.8d` `.bassboost`
 - 50+ text effects via `.textmaker`; games such as `.tictactoe` `.hangman` `.trivia`
+
+## Business catalog and communities
+
+- `.catalog [number]` shows up to 10 products of a business account (default: the bot's own). `.collections [number]` shows its collections. Alias: `.catalogue`.
+- `.community` (owner only): `list`, `create <name> | <description>`, `link <community id>` and `unlink <community id>` (send inside the group), `groups [community id]`, `leave <community id> confirm`.
+- Anti-delete also recovers sound stickers and poll text, including polls with an end time or hidden voters.
 
 ## Utilities
 

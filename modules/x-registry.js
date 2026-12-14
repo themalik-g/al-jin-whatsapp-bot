@@ -14,6 +14,7 @@ const LOADERS = {
     group: () => import('./x-group.js'),
     bot: () => import('./x-bot.js'),
     lang: () => import('./x-lang.js'),
+    commerce: () => import('./x-commerce.js'),
     fun: () => import('./x-fun.js'),
     tools: () => import('./x-tools.js'),
     web: () => import('./x-web.js'),
@@ -66,6 +67,10 @@ const TABLE = [
     ['unmutesticker', 'guard', 'unmutesticker', 'admin'],
     ['antiforward', 'guard', 'antiforward', 'admin', 'antifw', 'afw'],
     ['dnd', 'guard', 'dnd', 'admin', 'donotdisturb'],
+    // business catalog & communities (modules/x-commerce.js)
+    ['catalog', 'commerce', 'catalog', 'all', 'catalogue'],
+    ['collections', 'commerce', 'collections', 'all'],
+    ['community', 'commerce', 'community', 'owner'],
     // language
     ['lang', 'lang', 'lang', 'owner', 'language', 'setlang'],
     // bot control

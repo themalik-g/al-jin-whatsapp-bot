@@ -2,6 +2,14 @@
 
 > **Still stuck?** Message **@insaf.pk** on WhatsApp with a screenshot of the error. See [Support](./support.md).
 
+## Sound sticker does not play
+
+Sound stickers are experimental and older WhatsApp apps may not play them. Use `.sticker split` for one chat command, or set `WA_SOUND_STICKER=0`.
+
+## The bot logged out: where did my session go?
+
+It is renamed to `session.bak-<time>` next to the old session folder (the newest 3 are kept). These folders contain your login, so keep them private.
+
 ## "Waiting for this message. This may take a while."
 
 **Symptom:** Recipients (or your own phone) see this placeholder instead of the bot's message, sometimes forever.

@@ -329,6 +329,16 @@ async function handleStartupTasks(rt, sock) {
   } catch (e) { console.error('[startupTasks]', e.message); }
 }
 
+/** Renames the session folder instead of deleting it; keeps the newest 3 backups. */
+function backupSession(dir) {
+  if (!fs.existsSync(dir)) return;
+  const parent = path.dirname(dir);
+  const stem = `${path.basename(dir)}.bak-`;
+  fs.renameSync(dir, path.join(parent, `${stem}${Date.now()}`));
+  const old = fs.readdirSync(parent).filter((f) => f.startsWith(stem)).sort().slice(0, -3);
+  for (const f of old) fs.rmSync(path.join(parent, f), { recursive: true, force: true });
+}
+
 function teardownSock(rt, { saveCreds = true } = {}) {
   runInSession(rt.session, () => {
     try { stopPresenceHeartbeat(); } catch (e) { try { console.error('[teardownSock:presence]', e?.message); } catch {} }
@@ -518,9 +528,9 @@ async function ignite(rt) {
         const statusCode = lastDisconnect?.error instanceof Boom ? lastDisconnect.error.output?.statusCode : 0;
 
         if (statusCode === DisconnectReason.loggedOut || statusCode === 401) {
-          console.log(tag, red('logged out · wiping session'));
+          console.log(tag, red('logged out · moving the session to a backup'));
           teardownSock(rt, { saveCreds: false });
-          try { fs.rmSync(AUTH_DIR, { recursive: true, force: true }); } catch (e) { try { console.error('[logout:rmSync]', e?.message); } catch {} }
+          try { backupSession(AUTH_DIR); } catch (e) { try { console.error('[logout:backup]', e?.message); } catch {} }
           try { fs.mkdirSync(AUTH_DIR, { recursive: true }); }          catch (e) { try { console.error('[logout:mkdirSync]', e?.message); } catch {} }
           rt.pairingRequested = false;
           rt.notifiedLinked = false;
@@ -544,7 +554,9 @@ async function ignite(rt) {
         }
         rt.reconnectAttempts++;
         const base = CONFIG.reconnectDelay || 2000;
-        const waitMs = (paired || statusCode === DisconnectReason.restartRequired) ? 800 : Math.min(base * Math.pow(2, rt.reconnectAttempts - 1), 60000);
+        // 440: another instance is using this login — do not fight it in a fast loop
+        const waitMs = statusCode === DisconnectReason.connectionReplaced ? 5 * 60_000
+          : (paired || statusCode === DisconnectReason.restartRequired) ? 800 : Math.min(base * Math.pow(2, rt.reconnectAttempts - 1), 60000);
         console.log(tag, yellow(`reconnecting (${statusCode}) in ${waitMs / 1000}s · attempt ${rt.reconnectAttempts}`));
         teardownSock(rt);
         await delay(waitMs);

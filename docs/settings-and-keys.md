@@ -60,6 +60,10 @@ Al-Jin can answer in 135 languages. English needs no work. For any other languag
 
 Commands typed in the chosen language are converted to English before they run, and numbers in Urdu, Arabic, Hindi or Bengali digits are understood in menus. Priority: `.lang` command, then `BOT_LANGUAGE` in `.env`, then `BOT_LANGUAGE` in `index.js`, then English.
 
+## Sound stickers
+
+`.sticker` on a video with audio sends a WhatsApp sound sticker when the installed Baileys can encode it (experimental), otherwise the sticker followed by the audio. `.sticker split` forces two messages, `.sticker mute` drops the audio. Set `WA_SOUND_STICKER=0` to turn sound stickers off.
+
 ## Plugin settings (v2.3.0)
 
 | Key | Used by | Needed? |

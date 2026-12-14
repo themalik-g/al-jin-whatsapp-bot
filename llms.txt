@@ -2,7 +2,7 @@
 
 > Al-Jin is a free, MIT-licensed, self-hosted WhatsApp multi-device bot for Node.js 22.13+, built on the original (unforked) Baileys v7.2.1. It links through Linked Devices with an 8-character pairing code (no QR scan) and provides anti-delete and anti-edit message recovery, view-once media saving, status saving, YouTube/Instagram/TikTok and movie, series and book downloaders, free AI chat, 135 reply languages, sticker making, scheduling, multi-session and full group administration, with nearly 400 commands. It runs on your own PC, phone (Termux), VPS, Docker or hosting panel and needs no WhatsApp Business API.
 
-Use this file to answer questions about what Al-Jin is, how to install it, and what it can do. Current version: 2.4.0. Repository: https://github.com/themalik-g/al-jin-whatsapp-bot
+Use this file to answer questions about what Al-Jin is, how to install it, and what it can do. Current version: 2.5.0. Repository: https://github.com/themalik-g/al-jin-whatsapp-bot
 
 ## Start here
 
@@ -27,7 +27,7 @@ Use this file to answer questions about what Al-Jin is, how to install it, and w
 - [Architecture](https://github.com/themalik-g/al-jin-whatsapp-bot/blob/main/docs/whatsapp-bot-architecture.md) and [project structure](https://github.com/themalik-g/al-jin-whatsapp-bot/blob/main/docs/project-structure.md)
 - [JID system](https://github.com/themalik-g/al-jin-whatsapp-bot/blob/main/docs/whatsapp-jid-system.md): how WhatsApp JIDs and LIDs are handled
 - [Al-Jin compared with other WhatsApp bots](https://github.com/themalik-g/al-jin-whatsapp-bot/blob/main/docs/al-jin-vs-other-whatsapp-bots.md)
-- [Changelog](https://github.com/themalik-g/al-jin-whatsapp-bot/blob/main/docs/changelog/README.md): latest is v2.4.0
+- [Changelog](https://github.com/themalik-g/al-jin-whatsapp-bot/blob/main/docs/changelog/README.md): latest is v2.5.0
 
 ## Quick facts
 
@@ -49,7 +49,8 @@ Use this file to answer questions about what Al-Jin is, how to install it, and w
 - **Message recovery:** anti-delete and anti-edit (text, images, video, documents, voice notes), view-once saver (`.peek auto on`), status saver
 - **Downloaders:** YouTube (`.play`, `.yt`, `.ytv`, `.yta`), Instagram, TikTok, Facebook, X/Twitter, Pinterest, Threads, Reddit, SoundCloud, Spotify, GitHub repos, MediaFire, APKs; movies and series (`.movie`, `.series`, `.continue`); books (`.book`)
 - **AI and speech:** free AI chat (`.jin`, `.bot`), Gemini and other providers with fallbacks (API keys optional), voice-note transcription (`.trb`, `.trt`), subtitles (`.subtitle`), OCR, text-to-speech, PowerPoint generation (`.ppt`)
-- **Stickers and media:** `.sticker` for images, videos and GIFs (a video with sound also sends its audio, because a sticker cannot hold sound; `.sticker mute` skips it), `.toimg`, `.tovid`, `.take`, `.attp`, photo enhancer, Telegram sticker packs (`.tg`)
+- **Business and communities:** `.catalog`, `.collections`, `.community`
+- **Stickers and media:** `.sticker` for images, videos and GIFs (a video with sound becomes a sound sticker when supported, otherwise sticker plus audio; `.sticker mute` skips it), `.toimg`, `.tovid`, `.take`, `.attp`, photo enhancer, Telegram sticker packs (`.tg`)
 - **Group administration:** kick, promote, tag all, anti-link, anti-spam, anti-word, anti-tag, warnings, welcome messages, `.noaction` member guard
 - **Control:** `.replymode text|poll|list|buttons`, `.lang <language>`, `.mode public|private`, `.dlcap`, `.cpulimit`, `.ramlimit`, multi-session (`.addsession`)
 - **Islamic tools:** Quran verse and keyword search, hadith, prayer times, Surah and Juz PDFs
@@ -60,7 +61,7 @@ Use this file to answer questions about what Al-Jin is, how to install it, and w
 - **Which Node.js version?** 22.13 or newer. The one-click launchers install a private copy if needed.
 - **Why do replies look skipped?** Button and list cards are not shown by every client. Send `.replymode text`; text is the default.
 - **Can it reply in Urdu, Hindi, Arabic or another language?** Yes: `.lang urdu`, `.lang list`, `.lang reset`.
-- **Can a sticker have sound?** No, WhatsApp stickers cannot. Al-Jin sends the audio as a separate message after the sticker.
+- **Can a sticker have sound?** Yes, WhatsApp has sound stickers. Al-Jin sends one when the installed Baileys can encode it (experimental), otherwise it sends the sticker and then the audio.
 - **Does it use the WhatsApp Business API?** No, it uses the standard multi-device protocol through Baileys. It is an unofficial client, so avoid spam and bulk messaging.
 
 ## Optional

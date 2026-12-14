@@ -1,7 +1,7 @@
 {
   "name": "al-jin-whatsapp-bot",
-  "version": "2.4.0",
-  "description": "Al-Jin — free open-source WhatsApp multi-device bot (Baileys v7): anti-delete, view-once reveal, status saver, YouTube downloader, Gemini AI, group admin.",
+  "version": "2.5.0",
+  "description": "Al-Jin \u2014 free open-source WhatsApp multi-device bot (Baileys v7): anti-delete, view-once reveal, status saver, YouTube downloader, Gemini AI, group admin.",
   "keywords": [
     "al-jin",
     "al-jin-md",
@@ -35,9 +35,9 @@
   "type": "module",
   "main": "start.js",
   "scripts": {
-"postinstall": "node scripts/apply-baileys-patch.js && node scripts/apply-pairing-patch.js",
-"patch": "node scripts/apply-baileys-patch.js && node scripts/apply-pairing-patch.js",
-"prestart": "node scripts/apply-baileys-patch.js && node scripts/apply-pairing-patch.js",
+    "postinstall": "node scripts/apply-baileys-patch.js && node scripts/apply-pairing-patch.js",
+    "patch": "node scripts/apply-baileys-patch.js && node scripts/apply-pairing-patch.js",
+    "prestart": "node scripts/apply-baileys-patch.js && node scripts/apply-pairing-patch.js",
     "start": "node --disable-warning=ExperimentalWarning --preserve-symlinks --preserve-symlinks-main start.js",
     "check:baileys": "node scripts/check-baileys-exports.js",
     "pm2:start": "pm2 start ecosystem.config.cjs",
@@ -74,5 +74,8 @@
     "protobufjs": true,
     "tesseract.js": true,
     "ytdlp-nodejs": true
+  },
+  "optionalDependencies": {
+    "audio-decode": "^3.0.0"
   }
 }
