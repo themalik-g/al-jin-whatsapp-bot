@@ -21,7 +21,7 @@ Anti-delete · anti-edit detection · view-once auto-send to DM · custom pairin
 [![Documentation](https://img.shields.io/badge/Browse-Documentation-a78bfa?style=for-the-badge&logo=gitbook&logoColor=white&labelColor=1b2140)](docs/README.md)
 [![Light version](https://img.shields.io/badge/Low_RAM-Al--Jin_Lite-00f0ff?style=for-the-badge&logo=github&logoColor=white&labelColor=1b2140)](https://github.com/themalik-g/al-jin-lite)
 
-[![Version](https://img.shields.io/badge/version-2.4.0-00f0ff?style=flat-square&labelColor=1b2140)](https://github.com/themalik-g/al-jin-whatsapp-bot/releases)
+[![Version](https://img.shields.io/badge/version-2.5.0-00f0ff?style=flat-square&labelColor=1b2140)](https://github.com/themalik-g/al-jin-whatsapp-bot/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-00ff88?style=flat-square&labelColor=1b2140)](LICENSE)
 [![Node.js](https://img.shields.io/badge/node-22.13%2B-3c873a?style=flat-square&logo=nodedotjs&logoColor=white&labelColor=1b2140)](https://nodejs.org)
 [![Baileys](https://img.shields.io/badge/Baileys-7.2.1-25d366?style=flat-square&logo=whatsapp&logoColor=white&labelColor=1b2140)](https://github.com/WhiskeySockets/Baileys)
@@ -96,7 +96,8 @@ Many WhatsApp bots need a custom Baileys fork or extra plugins for the good part
 - 🚀 **One-command KataBump deploy** (open to everyone, or try it at [wa.me/insaf.pk](https://wa.me/insaf.pk)): `.kb <api>,<server id>,<number>` wipes a server, installs Al-Jin Lite, sets your number and sends you the pairing code, editing a single progress message at every step.
 - 🔀 **Multi-session**: several WhatsApp numbers from one install (`.addsession`, `.setsession`).
 - 🌐 **135 reply languages**: `.lang urdu`, `.lang hindi`, `.lang arabic` and more. Replies, menus and polls are translated and cached, and commands can be typed in the chosen language.
-- 🎞️ **Stickers with sound**: `.sticker` on a video sends the sticker and then the video's audio, because a WhatsApp sticker cannot hold sound.
+- 🎞️ **Sound stickers**: `.sticker` on a video with sound makes a sticker that plays audio, with sticker plus audio as the fallback.
+- 🛍️ **Business catalog and communities**: `.catalog`, `.collections`, `.community`.
 
 <details>
 <summary><b>See the full list of what makes Al-Jin different</b></summary>
@@ -320,7 +321,7 @@ Stuck while deploying? Message the developer on WhatsApp. Support is free and ne
 | Scheduling | `.schedule` for groups, channels and chats, including group open/close | [Features](docs/features.md#scheduling) |
 | Group admin | `.kick` `.promote` `.tagall` `.antilink` `.antispam` `.warn` `.gshield` | [Features](docs/features.md#group-management) |
 | AI and documents | `.jin` `.bot` `.gemini` `.ppt` `.ocr` `.tts` `.subtitle` | [Features](docs/features.md#ai-speech-and-documents) |
-| Stickers and media | `.sticker` (video stickers also send the audio) `.toimg` `.tomp3` `.textmaker` and more | [Features](docs/features.md#stickers-media-and-fun) |
+| Stickers and media | `.sticker` (videos with sound become sound stickers) `.toimg` `.tomp3` `.textmaker` and more | [Features](docs/features.md#stickers-media-and-fun) |
 | Languages | `.lang` switches replies to any of 135 languages | [Settings](docs/settings-and-keys.md#bot-language) |
 | Stealth by default | Appears quiet until you switch behaviours on | [Stealth](docs/stealth.md) |
 
@@ -519,7 +520,7 @@ Yes. The owner sends `.lang urdu` (or any of 135 languages, see `.lang list`). R
 
 <br/>
 
-A WhatsApp sticker is a WebP image and cannot contain audio. When you run `.sticker` on a video that has sound, Al-Jin sends the animated sticker and then the same part of the audio as an audio message. Add `mute` (`.sticker mute`) to skip the audio. GIFs and silent videos send only the sticker.
+Yes. When the installed Baileys can encode it, `.sticker` on a video with sound sends one WhatsApp sound sticker (experimental; older WhatsApp apps may not play it). Otherwise it sends the sticker and then the audio. `.sticker split` forces two messages and `.sticker mute` skips the audio.
 
 </details>
 

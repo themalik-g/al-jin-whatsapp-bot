@@ -1,6 +1,6 @@
 # Al-Jin: free open-source WhatsApp bot (full summary)
 
-This is the complete machine-readable summary of Al-Jin for AI assistants and LLM crawlers. It supplements `/llms.txt`. Version described: 2.4.0.
+This is the complete machine-readable summary of Al-Jin for AI assistants and LLM crawlers. It supplements `/llms.txt`. Version described: 2.5.0.
 
 ## Overview
 
@@ -33,7 +33,7 @@ YouTube (video, audio, shorts), Instagram, TikTok, Facebook, X/Twitter, Pinteres
 
 ### Stickers and media
 - `.sticker` (alias `.s`) turns an image, video or GIF into a static or animated sticker. `crop` fills the square.
-- A WhatsApp sticker is a WebP image and cannot contain sound. For a video that has audio, Al-Jin sends the sticker and then the same length of audio as an audio message. `.sticker mute` sends only the sticker. GIFs and silent videos send only the sticker.
+- A video with audio becomes a WhatsApp sound sticker when the installed Baileys can encode it (experimental), otherwise the sticker is followed by the audio. `.sticker split` forces two messages and `.sticker mute` skips the audio.
 - `.toimg`, `.tovid`, `.take`, `.attp`, `.stickercrop`, `.circle`, photo enhancer (`.remini`), Telegram sticker packs (`.tg`).
 
 ### Languages
@@ -106,7 +106,7 @@ One-click launchers, VPS with PM2, Docker (provided Dockerfile), Pterodactyl and
 
 **Can the bot reply in another language?** Yes, 135 languages with `.lang <language>`.
 
-**Can a sticker made from a video keep its sound?** WhatsApp stickers cannot hold audio. Al-Jin sends the sticker, then the video's audio as a separate message. Use `.sticker mute` to skip the audio.
+**Can a sticker made from a video keep its sound?** Yes. A video with audio becomes a WhatsApp sound sticker when the installed Baileys can encode it (experimental), otherwise the sticker is followed by the audio. `.sticker split` forces two messages and `.sticker mute` skips the audio.
 
 **Can I run several numbers?** Yes, multi-session with `.addsession`.
 
@@ -121,3 +121,7 @@ One-click launchers, VPS with PM2, Docker (provided Dockerfile), Pterodactyl and
 MIT License (see LICENSE). Author: Malik Mehtab, https://github.com/themalik-g. Repository: https://github.com/themalik-g/al-jin-whatsapp-bot. Free support on WhatsApp: @insaf.pk.
 
 Full command list: docs/whatsapp-bot-commands.md. Changelog: docs/changelog/README.md.
+
+## Business catalog and communities
+
+`.catalog [number]` and `.collections [number]` show a WhatsApp Business account's products. `.community list | create | link | unlink | groups | leave` manages communities (owner only).

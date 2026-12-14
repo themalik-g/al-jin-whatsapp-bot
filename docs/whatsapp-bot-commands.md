@@ -365,8 +365,10 @@ Speech-to-text tries Groq, Gemini, Deepgram and OpenAI in turn; keys are optiona
 
 | Command | Description |
 |---|---|
-| `.sticker` / `.s` | Image, video or GIF → sticker (static or animated). A video with sound also sends its audio after the sticker; `crop` fills the square, `mute` skips the audio |
+| `.sticker` / `.s` | Image, video or GIF → sticker (static or animated). A video with sound becomes a sound sticker (or sticker + audio); `crop` fills the square, `split` sends two messages, `mute` skips the audio |
 | `.toimg` / `.tovid` | Sticker → image / video |
+| `.catalog [number]` / `.collections [number]` | Business products and collections |
+| `.community list\|create\|link\|unlink\|groups\|leave` | Manage communities (owner) |
 | `.take` (`.steal`) | Re-pack a sticker with your pack name and author |
 | `.stickercrop` (`.scrop`) / `.circle` | Square-crop or circle-crop a sticker |
 | `.attp <text>` | Animated text sticker |

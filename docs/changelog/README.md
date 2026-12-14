@@ -2,6 +2,7 @@
 
 Older update notes, kept for reference. Newest work is listed first.
 
+- **v2.5.0**: [Sound stickers, business catalog, communities](./v2.5.0.md)
 - **v2.4.0**: [Languages, text-first replies, sticker audio, Baileys 7.2.1](./v2.4.0.md)
 - **v2.3.0**: [Music, photo enhancer, Telegram tools, animations](./v2.3.0.md)
 - **v2.2.0**: [Stealth by default, lighter startup, docs reorganised](./v2.2.0.md)

@@ -11,6 +11,7 @@ package-lock.json.bak
 #  WhatsApp session — NEVER commit (login hijack risk)
 # ─────────────────────────────────────────────
 session/
+session.bak-*/
 instances/
 # ─────────────────────────────────────────────
 #  Runtime folders

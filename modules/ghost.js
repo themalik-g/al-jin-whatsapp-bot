@@ -110,7 +110,7 @@ const TYPE_MESSAGE_EDIT = proto.Message.ProtocolMessage.Type.MESSAGE_EDIT;
 
 const WRAPPER_KEYS = [
     'ephemeralMessage','viewOnceMessage','viewOnceMessageV2',
-    'viewOnceMessageV2Extension','viewOnceMessageV3','viewOnceMessageV3Extension','documentWithCaptionMessage','associatedChildMessage',
+    'viewOnceMessageV2Extension','viewOnceMessageV3','viewOnceMessageV3Extension','documentWithCaptionMessage','associatedChildMessage','audioStickerMessage',
 ];
 
 export function unwrapProtocol(msg) {
@@ -135,8 +135,19 @@ export function unwrapProtocol(msg) {
     return { pm: null, host: msg };
 }
 
+const soundSafeSticker = (m) => m?.stickerMessage || m?.audioStickerMessage?.message?.stickerMessage || null;
+
+// every poll version, including V6 (end time / hidden voters)
+const pollText = (m) => {
+    const p = m.pollCreationMessage || m.pollCreationMessageV2 || m.pollCreationMessageV3
+        || m.pollCreationMessageV5 || m.pollCreationMessageV6?.message?.pollCreationMessage || m.pollCreationMessageV6;
+    return p?.name ? `📊 Poll: ${p.name}\n${(p.options || []).map((o) => `• ${o.optionName}`).join('\n')}` : '';
+};
+
 export function bodyText(m) {
     if (!m) return '';
+    const poll = pollText(m);
+    if (poll) return poll;
     if (m.message && !m.conversation && !m.extendedTextMessage && !m.imageMessage && !m.videoMessage && !m.documentMessage) {
         return bodyText(m.message);
     }
@@ -326,10 +337,10 @@ export async function remember(sock, msg) {
             const fp = vaultPath(vaultMediaName(record.from, 'chat', id, ext));
             await saveStreamToFile(msg.message.audioMessage, 'audio', fp);
             record.file = fp;
-        } else if (msg.message?.stickerMessage) {
+        } else if (soundSafeSticker(msg.message)) {
             record.media = 'sticker';
             const fp = vaultPath(vaultMediaName(record.from, 'chat', id, 'webp'));
-            await saveStreamToFile(msg.message.stickerMessage, 'sticker', fp);
+            await saveStreamToFile(soundSafeSticker(msg.message), 'sticker', fp);
             record.file = fp;
         } else {
             record.text = bodyText(msg.message);
