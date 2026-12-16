@@ -33,7 +33,7 @@ function cfgStore() {
     d.auto ||= {};
     d.assistant ||= {};
     const a = d.assistant;
-    a.on ??= false; a.private ??= false; a.notify ??= true; a.name ??= ''; a.info ??= '';
+    a.on ??= false; a.private ??= false; a.notify ??= true; a.name ??= ''; a.info ??= ''; a.ainame ??= '';
     return s;
 }
 
@@ -67,8 +67,16 @@ async function generate(messages, opts) {
     }
 }
 
+/** false once the owner switched this kind of automatic reply off (commands are always allowed). */
+function stillOn(kind, chat) {
+    const cfg = cfgStore().data;
+    if (kind === 'assistant') return !!cfg.assistant.on;
+    if (kind === 'auto') return !!cfg.auto[chat];
+    return true;
+}
+
 /** One AI turn for one person: loads their memory, asks, stores history + new facts. */
-async function converse({ kind, key, pushName, text, group, isOwner = false, maxTokens = 700 }) {
+async function converse({ kind, key, chat, pushName, text, group, isOwner = false, maxTokens = 700 }) {
     const cfg = cfgStore().data;
     const user = U.getUser(key);
     const now = Date.now();
@@ -83,7 +91,9 @@ async function converse({ kind, key, pushName, text, group, isOwner = false, max
         assistant: cfg.assistant, firstContact: kind === 'assistant' && !user.introduced, isOwner,
     });
     const messages = [{ role: 'system', content: system }, ...C.promptHistory(user), { role: 'user', content: String(text).slice(0, 4000) }];
-    const res = await limited(() => generate(messages, { purpose: 'fast', maxTokens, temperature: 0.6 }));
+    // checked again after waiting in the queue: nothing is sent to the AI once switched off
+    const res = await limited(() => (stillOn(kind, chat) ? generate(messages, { purpose: 'fast', maxTokens, temperature: 0.6 }) : null));
+    if (!res) return null;
 
     const tags = C.extractTags(res.text);
     const answer = tags.clean || res.text.replace(/\[\[[\s\S]*?\]\]/g, '').trim();
@@ -155,6 +165,9 @@ export const bot = safe('bot', async (sock, chat, msg, args) => {
     if (n === 1 && /^(memory|me|profile|whoami)$/.test(a0)) return showMemory(sock, chat, msg);
     if (a0 === 'auto' && (n === 1 || /^(on|off|mention|status)$/i.test(args[1]))) return handleAuto(sock, chat, msg, String(args[1] || '').toLowerCase());
 
+    // ".bot mention on|off" = shortcut for ".bot auto mention|off"
+    if (a0 === 'mention' && n === 2 && /^(on|off)$/i.test(args[1])) return handleAuto(sock, chat, msg, /^on$/i.test(args[1]) ? 'mention' : 'off');
+
     // owner settings
     if (/^(ai|provider|use)$/.test(a0) && (n === 1 || normProvider(args[1]))) {
         if (!isOwnerMsg(msg)) return reply(sock, chat, msg, '⛔ Only the owner can choose the AI engine.');
@@ -210,17 +223,21 @@ export const assistant = safe('assistant', async (sock, chat, msg, args) => {
             `• People who use the bot: ${a.on ? 'I reply to every message in private' : 'off'}\n` +
             `• Everybody else in private (\`private\`): ${a.on && a.private ? '🟢 I introduce myself and handle them' : '🔴 ignored'}\n` +
             `• Tell you about important messages (\`notify\`): ${a.notify ? 'on' : 'off'}\n` +
-            `• Name I use for you: ${a.name || '_not set_'}\n• Special instructions: ${a.info || '_none_'}\n\n` +
+            `• My name (\`ainame\`): ${a.ainame || 'Al-Jin'}\n• Name I use for you: ${a.name || '_not set_'}\n• Special instructions: ${a.info || '_none_'}\n\n` +
             `\`${p}assistant on|off\` · \`${p}assistant private on|off\` · \`${p}assistant notify on|off\`\n` +
+            `\`${p}assistant ainame <assistant name>\` · \`${p}assistant ainame clear\`\n` +
             `\`${p}assistant name <your name>\` · \`${p}assistant info <what I should say / do>\` · \`${p}assistant info clear\`\n\n` +
             `_Groups are never touched — use \`${p}bot auto\` there. People in a group who never used the bot are not answered in private unless \`private\` is on._`);
     }
     const flag = onOff(a0);
     if (flag !== null) {
-        a.on = flag; s.save();
+        a.on = flag;
+        // off = no private chat reaches the AI, including ones switched on earlier with .bot auto (groups are kept)
+        if (!flag) for (const id of Object.keys(s.data.auto)) if (!isGroup(id)) delete s.data.auto[id];
+        s.save();
         return reply(sock, chat, msg, flag
             ? `🟢 *AI assistant ON.* In private chats I now answer every message from people who use the bot, introducing myself as your AI assistant.\nTo also handle *everybody* who writes to you privately: \`${p}assistant private on\``
-            : '🔴 AI assistant OFF.');
+            : '🔴 AI assistant OFF. Private chats are no longer read by or sent to the AI, and get no automatic reply.');
     }
     if (a0 === 'private') {
         const v = onOff(String(args[1] || ''));
@@ -235,6 +252,12 @@ export const assistant = safe('assistant', async (sock, chat, msg, args) => {
         if (v === null) return reply(sock, chat, msg, `Usage: \`${p}assistant notify on\` or \`off\``);
         a.notify = v; s.save();
         return reply(sock, chat, msg, v ? '🔔 I will message you when someone needs you.' : '🔕 No more notifications.');
+    }
+    if (a0 === 'ainame') {
+        const t = args.slice(1).join(' ').replace(/[\n\r*_~`\[\]]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 30);
+        if (!t) return reply(sock, chat, msg, `My name is *${a.ainame || 'Al-Jin'}*.\nChange it: \`${p}assistant ainame <new name>\` · Default: \`${p}assistant ainame clear\``);
+        a.ainame = /^(clear|reset|default|off|none)$/i.test(t) ? '' : t; s.save();
+        return reply(sock, chat, msg, `✅ The assistant is now called *${a.ainame || 'Al-Jin'}*.`);
     }
     if (a0 === 'name') {
         a.name = args.slice(1).join(' ').replace(/[\n\r]/g, ' ').trim().slice(0, 40); s.save();
@@ -315,10 +338,10 @@ async function respond(sock, chat, msg, text, kind, key, group, owner) {
     presence(sock, chat, 'composing');
     let r;
     try {
-        r = await converse({ kind, key, pushName: msg.pushName, text, group, isOwner: owner, maxTokens: 600 });
+        r = await converse({ kind, key, chat, pushName: msg.pushName, text, group, isOwner: owner, maxTokens: 600 });
     } catch (e) { presence(sock, chat, 'paused'); console.error('[ai:auto] no answer:', String(e.message).slice(0, 160)); return; }
     presence(sock, chat, 'paused');
-    if (!r.answer) return;
+    if (!r?.answer || !stillOn(kind, chat)) return;
     await sock.sendMessage(chat, { text: r.answer }, group ? { quoted: msg } : undefined);
 
     const cfg = cfgStore().data;

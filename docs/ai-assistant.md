@@ -36,9 +36,10 @@ Auto-reply works for everyone in the chat where it is switched on (independent o
 - `.assistant on` — in **private** chats the bot answers every message from people who **use the bot** (they have sent it a command before). On first contact it introduces itself as your AI assistant. People who never used the bot are ignored.
 - `.assistant private on` — also handle **everybody** who messages you privately with something other than a command: it introduces itself, helps them, and tells you when someone needs you.
 - `.assistant notify on|off` — get a message when the AI passes something on to you.
+- `.assistant ainame <name>` — change what the assistant calls itself (default Al-Jin; `.assistant ainame clear` restores it).
 - `.assistant name <your name>` — the name it uses for you ("the AI assistant of …").
 - `.assistant info <text>` — your instructions, e.g. "I'm busy until 6pm; for orders ask for the order number".
-- `.assistant off` — switch off. Groups are never touched by the assistant.
+- `.assistant off` — switch off. No private chat is sent to the AI or answered automatically (this also removes private-chat `.bot auto`). Groups are never touched by the assistant.
 The assistant never pretends to be you, never shares your personal details and never makes promises on your behalf.
 
 ## Privacy and limits

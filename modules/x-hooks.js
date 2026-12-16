@@ -144,7 +144,12 @@ export async function onMessage(sock, chat, msg, text) {
         }
     }
 
-    if (!cfg) { return runGlobalFilters(sock, chat, msg, text, g); }
+    // no moderation settings for this group → global filters, then AI auto-reply (.bot auto)
+    if (!cfg) {
+        if (text && !text.startsWith(prefix()) && await runFilters(sock, chat, msg, text, g.gfilters)) return false;
+        try { aiOnMessage(sock, chat, msg, text); } catch {}
+        return false;
+    }
 
     // moderation — admins and owners are exempt
     const m = unwrap(msg.message) || {};
@@ -191,11 +196,6 @@ export async function onMessage(sock, chat, msg, text) {
 
     // AI auto-reply (.bot auto) — runs in the background, last, so protections and filters always win
     try { aiOnMessage(sock, chat, msg, text); } catch {}
-    return false;
-}
-
-async function runGlobalFilters(sock, chat, msg, text, g) {
-    if (text && !text.startsWith(prefix())) await runFilters(sock, chat, msg, text, g.gfilters);
     return false;
 }
 
