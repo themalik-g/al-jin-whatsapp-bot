@@ -47,7 +47,8 @@ const BOT = [
     ['cleartmp', '🧹 Clear Temp Files', 'Deletes leftover temporary files.', ['.cleartmp'], true],
     ['clearsession', '🧹 Clear Stale Session Files', 'Removes old re-creatable Signal files (dry run unless confirmed).', ['.clearsession', '.clearsession confirm'], true],
     ['fixkeys', '🔑 Repair Signal Keys', 'Rebuilds Signal keys/sessions to fix "Waiting for this message" errors.', ['.fixkeys [own|all]'], true],
-    ['bot', '🤖 AI Chatbot', 'Fast AI chatbot using Groq, Gemini, or keyless models.', ['.bot <message>']],
+    ['bot', '🤖 AI Chatbot', 'AI chat that remembers every person (history, name, things they told it) and knows this bot\'s whole manual, so it can guide anyone on how to use any command. Engines: GPT, Gemini, Groq or Free (no API key). Alias: chatbot.', ['.bot <question>', '.bot memory', '.bot forget', '.bot reset', '.bot auto on|mention|off', '.bot ai gpt|gemini|groq|free|auto', '.bot key gpt|gemini|groq <key>', '.bot status']],
+    ['assistant', '🧑‍💼 AI Assistant', 'Turns the bot into your AI assistant for private chats: it introduces itself to people, answers every message, and tells you about important ones. On: people who use the bot. `private on`: everybody who messages you privately. Never replies in groups. Owner only. Alias: assistance.', ['.assistant', '.assistant on|off', '.assistant private on|off', '.assistant notify on|off', '.assistant name <your name>', '.assistant info <instructions>'], true],
     ['shutdown', '⏻ Shutdown', 'Stops the bot process.', ['.shutdown confirm'], true],
     ['save', '💾 Save Message', 'Sends the replied message/media/status to your own chat.', ['Reply with .save'], true],
     ['del', '🗑️ Delete Message', 'Deletes the replied message (admins in groups, owner elsewhere). Alias: delete.', ['Reply with .del']],
@@ -181,6 +182,7 @@ const ALIASES = {
     moon: 'anim', tmoon: 'anim', stupid: 'anim', fire: 'anim', hypno: 'anim', ding: 'anim', solarsystem: 'anim', fleaveme: 'anim', snake: 'anim',
     quickheal: 'anim', macoc: 'anim', hand: 'anim', theart: 'anim', hart: 'anim', loading: 'anim', jio: 'anim', scan: 'anim', boot: 'anim', signal: 'anim',
     reject: 'refuse', decline: 'refuse', divorce: 'breakup', relationship: 'love', rel: 'love', lovetop: 'marrytop', couplestop: 'marrytop', coupleoftheday: 'marrydaily',
+    assistance: 'assistant',
     movies: 'movie', moviedl: 'movie', minfo: 'movieinfo', tvseries: 'series', seriesdl: 'series', cont: 'continue',
 };
 for (const [a, v] of Object.entries(ALIASES)) X_DETAILS[a] = X_DETAILS[v];

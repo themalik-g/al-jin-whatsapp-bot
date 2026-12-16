@@ -74,3 +74,7 @@ Commands typed in the chosen language are converted to English before they run, 
 | `TDL_PATH` | `.tdl` | No: only if `tdl` is installed somewhere unusual |
 
 Set any of them from WhatsApp with `.setvar KEY value`, or put them in `keys.env`.
+
+## AI keys (`.bot`)
+
+`OPENAI_API_KEY` (GPT), `GEMINI_API_KEY`, `GROQ_API_KEY` — set them from chat with `.bot key gpt|gemini|groq <key>` (or `.setvar`). Optional for GPT: `OPENAI_MODEL`, `OPENAI_BASE_URL`. Choose the engine with `.bot ai gpt|gemini|groq|free|auto`. See `docs/ai-assistant.md`.

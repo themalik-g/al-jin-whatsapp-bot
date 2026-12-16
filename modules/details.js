@@ -935,6 +935,9 @@ const COMMAND_DETAILS = {
   extracompress: BASE_COMMAND_DETAILS.compress,
 };
 
+/** Every command's details (aliases included) — used by the AI assistant's manual. */
+export function getCommandDetails() { return COMMAND_DETAILS; }
+
 export async function detailsCommand(sock, chat, msg, args) {
   const p = getPrefix();
   const query = (args || []).join(' ').toLowerCase().trim();

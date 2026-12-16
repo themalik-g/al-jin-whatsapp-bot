@@ -10,6 +10,7 @@
 // ─────────────────────────────────────────────
 import { guardMessage, enforce } from './x-guard.js';
 import { loveOnMessage } from './x-love.js';
+import { aiOnMessage } from './x-chatbot.js';
 import { globalReact } from './x-react.js';
 import { migrateAction } from '../lib/guard-core.js';
 import { store, isGroup, senderIds, isOwnerMsg, prefix, isSenderAdmin, isBotAdmin, tag, duration, contextOf, unwrap, pick } from '../lib/x.js';
@@ -91,6 +92,9 @@ export async function onMessage(sock, chat, msg, text) {
 
     // private chats
     if (!isGroup(chat)) {
+        // AI auto-reply / assistant (never for people the PM blocker is turning away)
+        const pmBlocked = !fromMe && !isOwnerMsg(msg) && g.pm.mode !== 'off' && !g.pm.allow.some((a) => ids.map(digitsOf).includes(a));
+        if (!pmBlocked) { try { aiOnMessage(sock, chat, msg, text); } catch {} }
         if (fromMe || isOwnerMsg(msg)) return false;
         if (g.pm.mode !== 'off' && !g.pm.allow.some((a) => ids.map(digitsOf).includes(a))) {
             const who = ids[0] || chat;
@@ -184,6 +188,9 @@ export async function onMessage(sock, chat, msg, text) {
     if (cfg.areact?.on && !recent(lastReply, `react:${chat}`, 1500)) {
         try { await sock.sendMessage(chat, { react: { text: pick(cfg.areact.emoji?.length ? cfg.areact.emoji : ['👍', '❤️', '😂', '🔥']), key: msg.key } }); } catch {}
     }
+
+    // AI auto-reply (.bot auto) — runs in the background, last, so protections and filters always win
+    try { aiOnMessage(sock, chat, msg, text); } catch {}
     return false;
 }
 
