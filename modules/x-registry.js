@@ -166,6 +166,7 @@ const TABLE = [
     ['trb', 'audio', 'trb', 'all', 'transcribe', 'transcript', 'totext'],
     // fast AI chat: Groq → Gemini → keyless GPT
     ['bot', 'chatbot', 'bot', 'all', 'chatbot'],
+    ['assistant', 'chatbot', 'assistant', 'owner', 'assistance'],
     // free movie & series downloader (Internet Archive) — .movie now downloads; old info lookup = .movieinfo
     ['movie', 'movie', 'movie', 'all', 'movies', 'moviedl'],
     ['movieinfo', 'movie', 'movieinfo', 'all', 'minfo'],
