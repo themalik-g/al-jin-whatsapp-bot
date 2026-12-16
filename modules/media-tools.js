@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
+import { pipeline } from 'node:stream/promises';
 import { downloadContentFromMessage } from '@whiskeysockets/baileys';
 import { ffmpegPath } from '../lib/ffmpeg-resolver.js';
 
@@ -23,41 +24,81 @@ function runFfmpeg(args, timeoutMs = 60000) {
   });
 }
 
+// ── finding the media in a message ──────────────────────────────────────────────────────────
+// Works for photos/videos/audio sent normally AND for anything sent "as a file" (document): big videos,
+// .mkv/.mov/.webm, .mp3/.m4a/.wav … are recognised by mimetype or file extension. Also looks through
+// ephemeral / view-once / document-with-caption wrappers, and in the replied-to message.
+const VIDEO_EXT = new Set(['.mp4', '.mkv', '.mov', '.webm', '.avi', '.3gp', '.m4v', '.flv', '.wmv', '.ts', '.mpg', '.mpeg']);
+const AUDIO_EXT = new Set(['.mp3', '.m4a', '.aac', '.wav', '.ogg', '.opus', '.oga', '.flac', '.amr', '.wma']);
+const IMAGE_EXT = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.bmp', '.heic']);
+
+function unwrapMsg(m) {
+  let x = m;
+  for (let i = 0; i < 6 && x; i++) {
+    const n = x.ephemeralMessage?.message || x.viewOnceMessage?.message || x.viewOnceMessageV2?.message
+      || x.viewOnceMessageV2Extension?.message || x.documentWithCaptionMessage?.message || x.editedMessage?.message;
+    if (!n) break;
+    x = n;
+  }
+  return x;
+}
+
+function pickNode(m) {
+  const x = unwrapMsg(m) || {};
+  if (x.imageMessage) return { node: x.imageMessage, downloadKind: 'image' };
+  if (x.videoMessage) return { node: x.videoMessage, downloadKind: 'video' };
+  if (x.ptvMessage) return { node: x.ptvMessage, downloadKind: 'video' };
+  if (x.audioMessage) return { node: x.audioMessage, downloadKind: 'audio' };
+  if (x.documentMessage) return { node: x.documentMessage, downloadKind: 'document' };
+  return null;
+}
+
+function effectiveKind(downloadKind, node) {
+  if (downloadKind !== 'document') return downloadKind;
+  const mime = String(node.mimetype || '').toLowerCase();
+  const ext = path.extname(String(node.fileName || '')).toLowerCase();
+  if (mime.startsWith('video/') || VIDEO_EXT.has(ext)) return 'video';
+  if (mime.startsWith('audio/') || AUDIO_EXT.has(ext)) return 'audio';
+  if (mime.startsWith('image/') || IMAGE_EXT.has(ext)) return 'image';
+  return 'document';
+}
+
+/** Describes the media of a message (or of the message it replies to) WITHOUT downloading it. */
+export function resolveMedia(msg) {
+  let hit = pickNode(msg.message);
+  if (!hit) {
+    const x = unwrapMsg(msg.message) || {};
+    const ctx = Object.values(x).map((v) => v?.contextInfo).find((c) => c?.quotedMessage);
+    if (ctx) hit = pickNode(ctx.quotedMessage);
+  }
+  if (!hit) return null;
+  const { node, downloadKind } = hit;
+  const kind = effectiveKind(downloadKind, node);
+  const mimetype = node.mimetype || (kind === 'image' ? 'image/jpeg' : kind === 'video' ? 'video/mp4' : kind === 'audio' ? 'audio/mpeg' : 'application/octet-stream');
+  const fileName = node.fileName || `file_${Date.now()}`;
+  return { node, downloadKind, kind, mimetype, fileName, ext: path.extname(String(node.fileName || '')).toLowerCase(), size: Number(node.fileLength) || 0, isDocument: downloadKind === 'document' };
+}
+
+/** Streams the media to `dest` on disk (no big buffers in RAM — big videos are fine). */
+export async function downloadMediaTo(media, dest) {
+  const stream = await downloadContentFromMessage(media.node, media.downloadKind);
+  await pipeline(stream, fs.createWriteStream(dest));
+  return dest;
+}
+
 /**
- * Extract media buffer/mimetype from direct message or quoted message
+ * Extract media buffer/mimetype from direct message or quoted message (kept for the commands that need a buffer).
  */
 export async function getMediaFromMsg(msg) {
-  let node = msg.message?.imageMessage || msg.message?.videoMessage || msg.message?.documentMessage || msg.message?.audioMessage;
-  let kind = msg.message?.imageMessage ? 'image'
-    : msg.message?.videoMessage ? 'video'
-    : msg.message?.documentMessage ? 'document'
-    : msg.message?.audioMessage ? 'audio'
-    : null;
-
-  if (!node) {
-    const ctx = msg.message?.extendedTextMessage?.contextInfo;
-    const quoted = ctx?.quotedMessage;
-    if (quoted) {
-      node = quoted.imageMessage || quoted.videoMessage || quoted.documentMessage || quoted.audioMessage;
-      kind = quoted.imageMessage ? 'image'
-        : quoted.videoMessage ? 'video'
-        : quoted.documentMessage ? 'document'
-        : quoted.audioMessage ? 'audio'
-        : null;
-    }
-  }
-
-  if (!node || !kind) return null;
-
-  const stream = await downloadContentFromMessage(node, kind);
+  const media = resolveMedia(msg);
+  if (!media) return null;
+  const stream = await downloadContentFromMessage(media.node, media.downloadKind);
   const chunks = [];
   for await (const c of stream) chunks.push(c);
-  const buffer = Buffer.concat(chunks);
-  const mimetype = node.mimetype || (kind === 'image' ? 'image/jpeg' : kind === 'video' ? 'video/mp4' : 'application/octet-stream');
-  const fileName = node.fileName || `file_${Date.now()}`;
-
-  return { buffer, kind, mimetype, fileName };
+  return { buffer: Buffer.concat(chunks), kind: media.kind, mimetype: media.mimetype, fileName: media.fileName };
 }
+
+const rm = (f) => { try { if (f && fs.existsSync(f)) fs.unlinkSync(f); } catch {} };
 
 // ── .exifwipe / .sanitize ───────────────────────────────────────────────────
 export async function exifwipeCommand(sock, chat, msg) {
@@ -99,11 +140,12 @@ export async function exifwipeCommand(sock, chat, msg) {
 
 // ── .trim [start] [end] ─────────────────────────────────────────────────────
 export async function trimCommand(sock, chat, msg, args) {
+  const files = [];
   try {
     const start = args[0];
     const end = args[1];
     if (!start || !end) {
-      return sock.sendMessage(chat, { text: '✂️ *trim*\n\nUsage: `.trim 00:05 00:20` or `.trim 5 20`\nReply to a video or audio file.' }, { quoted: msg });
+      return sock.sendMessage(chat, { text: '✂️ *trim*\n\nUsage: `.trim 00:05 00:20` or `.trim 5 20`\nReply to a video or audio — also works on big videos sent as a file.' }, { quoted: msg });
     }
 
     const timeRegex = /^(?:(?:\d+:)?\d+:)?\d+(?:\.\d+)?$/;
@@ -111,52 +153,53 @@ export async function trimCommand(sock, chat, msg, args) {
       return sock.sendMessage(chat, { text: '❌ Invalid time format. Examples: `00:05`, `01:30`, `5`' }, { quoted: msg });
     }
 
-    const media = await getMediaFromMsg(msg);
+    const media = resolveMedia(msg);
     if (!media || (media.kind !== 'video' && media.kind !== 'audio')) {
-      return sock.sendMessage(chat, { text: '❌ Please reply to a video or audio file with `.trim <start> <end>`.' }, { quoted: msg });
+      return sock.sendMessage(chat, { text: '❌ Please reply to a video or audio (or a video/audio file) with `.trim <start> <end>`.' }, { quoted: msg });
     }
 
-    const ext = media.kind === 'video' ? '.mp4' : '.mp3';
-    const tmpIn = path.join(TMP_DIR(), `trim_in_${Date.now()}${ext}`);
-    const tmpOut = path.join(TMP_DIR(), `trim_out_${Date.now()}${ext}`);
+    // keep the original container so "-c copy" always works (mkv stays mkv, m4a stays m4a …)
+    const known = media.kind === 'video' ? VIDEO_EXT : AUDIO_EXT;
+    const ext = known.has(media.ext) ? media.ext : (media.kind === 'video' ? '.mp4' : '.mp3');
+    const stamp = Date.now();
+    const tmpIn = path.join(TMP_DIR(), `trim_in_${stamp}${ext}`);
+    const tmpOut = path.join(TMP_DIR(), `trim_out_${stamp}${ext}`);
+    files.push(tmpIn, tmpOut);
 
-    fs.writeFileSync(tmpIn, media.buffer);
+    await downloadMediaTo(media, tmpIn);
+    await runFfmpeg(['-y', '-ss', start, '-to', end, '-i', tmpIn, '-c', 'copy', '-avoid_negative_ts', 'make_zero', tmpOut], 600000);
+    const outSize = fs.statSync(tmpOut).size;
+    if (!outSize) throw new Error('nothing was cut — check the start/end times');
 
-    try {
-      await runFfmpeg(['-y', '-ss', start, '-to', end, '-i', tmpIn, '-c', 'copy', tmpOut]);
-      const outBuf = fs.readFileSync(tmpOut);
-
-      if (media.kind === 'video') {
-        await sock.sendMessage(chat, { video: outBuf, caption: `✂️ *Trimmed* (${start} → ${end})\n\nProvided by 𝐀𝐥-𝐉𝐢𝐧` }, { quoted: msg });
-      } else {
-        await sock.sendMessage(chat, { audio: outBuf, mimetype: 'audio/mpeg', ptt: false, caption: `✂️ *Trimmed* (${start} → ${end})\n\nProvided by 𝐀𝐥-𝐉𝐢𝐧` }, { quoted: msg });
-      }
-    } finally {
-      try { if (fs.existsSync(tmpIn)) fs.unlinkSync(tmpIn); } catch {}
-      try { if (fs.existsSync(tmpOut)) fs.unlinkSync(tmpOut); } catch {}
-    }
+    const caption = `✂️ *Trimmed* (${start} → ${end})\n\nProvided by 𝐀𝐥-𝐉𝐢𝐧`;
+    const asVideo = media.kind === 'video' && ['.mp4', '.mov', '.3gp', '.m4v'].includes(ext) && outSize <= 60 * 1024 * 1024;
+    const asAudio = media.kind === 'audio' && ['.mp3', '.m4a', '.aac', '.ogg', '.opus', '.wav'].includes(ext) && outSize <= 60 * 1024 * 1024;
+    if (asVideo) await sock.sendMessage(chat, { video: { url: tmpOut }, caption }, { quoted: msg });
+    else if (asAudio) await sock.sendMessage(chat, { audio: { url: tmpOut }, mimetype: ext === '.mp3' ? 'audio/mpeg' : ext === '.m4a' || ext === '.aac' ? 'audio/mp4' : ext === '.wav' ? 'audio/wav' : 'audio/ogg; codecs=opus', ptt: false }, { quoted: msg });
+    else await sock.sendMessage(chat, { document: { url: tmpOut }, mimetype: media.mimetype, fileName: `trimmed_${media.fileName.replace(/[\\/]/g, '_')}`.slice(0, 120), caption }, { quoted: msg });   // big or non-WhatsApp formats go back as a file
   } catch (e) {
     await sock.sendMessage(chat, { text: `⚠️ trim failed: ${e.message}` }, { quoted: msg }).catch(() => {});
+  } finally {
+    for (const f of files) rm(f);
   }
 }
 
 // ── .tomp3 ──────────────────────────────────────────────────────────────────
 export async function tomp3Command(sock, chat, msg) {
   try {
-    const media = await getMediaFromMsg(msg);
-    if (!media) {
-      return sock.sendMessage(chat, { text: '❌ Reply to a video, document audio, or voice note with `.tomp3`.' }, { quoted: msg });
+    const media = resolveMedia(msg);
+    if (!media || (media.kind !== 'video' && media.kind !== 'audio')) {
+      return sock.sendMessage(chat, { text: '❌ Reply to a video, an audio file (also as a document), or a voice note with `.tomp3`.' }, { quoted: msg });
     }
 
     const tmpIn = path.join(TMP_DIR(), `tomp3_in_${Date.now()}`);
     const tmpOut = path.join(TMP_DIR(), `tomp3_out_${Date.now()}.mp3`);
 
-    fs.writeFileSync(tmpIn, media.buffer);
+    await downloadMediaTo(media, tmpIn);
 
     try {
-      await runFfmpeg(['-y', '-i', tmpIn, '-vn', '-c:a', 'libmp3lame', '-q:a', '2', tmpOut]);
-      const outBuf = fs.readFileSync(tmpOut);
-      await sock.sendMessage(chat, { audio: outBuf, mimetype: 'audio/mpeg', ptt: false }, { quoted: msg });
+      await runFfmpeg(['-y', '-i', tmpIn, '-vn', '-c:a', 'libmp3lame', '-q:a', '2', tmpOut], 600000);
+      await sock.sendMessage(chat, { audio: { url: tmpOut }, mimetype: 'audio/mpeg', ptt: false }, { quoted: msg });
     } finally {
       try { if (fs.existsSync(tmpIn)) fs.unlinkSync(tmpIn); } catch {}
       try { if (fs.existsSync(tmpOut)) fs.unlinkSync(tmpOut); } catch {}
@@ -169,20 +212,19 @@ export async function tomp3Command(sock, chat, msg) {
 // ── .vn ─────────────────────────────────────────────────────────────────────
 export async function vnCommand(sock, chat, msg) {
   try {
-    const media = await getMediaFromMsg(msg);
-    if (!media) {
-      return sock.sendMessage(chat, { text: '❌ Reply to a video or audio file with `.vn` to convert to a WhatsApp voice note.' }, { quoted: msg });
+    const media = resolveMedia(msg);
+    if (!media || (media.kind !== 'video' && media.kind !== 'audio')) {
+      return sock.sendMessage(chat, { text: '❌ Reply to a video or audio file (also as a document) with `.vn` to convert to a WhatsApp voice note.' }, { quoted: msg });
     }
 
     const tmpIn = path.join(TMP_DIR(), `vn_in_${Date.now()}`);
     const tmpOut = path.join(TMP_DIR(), `vn_out_${Date.now()}.opus`);
 
-    fs.writeFileSync(tmpIn, media.buffer);
+    await downloadMediaTo(media, tmpIn);
 
     try {
-      await runFfmpeg(['-y', '-i', tmpIn, '-vn', '-c:a', 'libopus', '-b:a', '64k', tmpOut]);
-      const outBuf = fs.readFileSync(tmpOut);
-      await sock.sendMessage(chat, { audio: outBuf, mimetype: 'audio/ogg; codecs=opus', ptt: true }, { quoted: msg });
+      await runFfmpeg(['-y', '-i', tmpIn, '-vn', '-c:a', 'libopus', '-b:a', '64k', tmpOut], 600000);
+      await sock.sendMessage(chat, { audio: { url: tmpOut }, mimetype: 'audio/ogg; codecs=opus', ptt: true }, { quoted: msg });
     } finally {
       try { if (fs.existsSync(tmpIn)) fs.unlinkSync(tmpIn); } catch {}
       try { if (fs.existsSync(tmpOut)) fs.unlinkSync(tmpOut); } catch {}
@@ -195,20 +237,20 @@ export async function vnCommand(sock, chat, msg) {
 // ── .compress / .extracompress ──────────────────────────────────────────────
 export async function compressCommand(sock, chat, msg, args, isExtra = false) {
   try {
-    const media = await getMediaFromMsg(msg);
+    const media = resolveMedia(msg);
     if (!media) {
-      return sock.sendMessage(chat, { text: '❌ Send or reply to a video or image with `.compress` or `.extracompress`.' }, { quoted: msg });
+      return sock.sendMessage(chat, { text: '❌ Send or reply to a video or image (also as a file) with `.compress` or `.extracompress`.' }, { quoted: msg });
     }
 
     const tmpIn = path.join(TMP_DIR(), `cmp_in_${Date.now()}`);
-    fs.writeFileSync(tmpIn, media.buffer);
+    await downloadMediaTo(media, tmpIn);
 
     if (media.kind === 'video') {
       const tmpOut = path.join(TMP_DIR(), `cmp_out_${Date.now()}.mp4`);
       try {
-        await runFfmpeg(['-y', '-i', tmpIn, '-vf', 'scale=-2:480', '-c:v', 'libx264', '-crf', '28', '-preset', 'faster', '-c:a', 'aac', '-b:a', '96k', tmpOut]);
-        const outBuf = fs.readFileSync(tmpOut);
-        await sock.sendMessage(chat, { video: outBuf, caption: `📉 *Video Compressed* (${(outBuf.length / (1024 * 1024)).toFixed(2)} MB)\n\nProvided by 𝐀𝐥-𝐉𝐢𝐧` }, { quoted: msg });
+        await runFfmpeg(['-y', '-i', tmpIn, '-vf', 'scale=-2:480', '-c:v', 'libx264', '-crf', '28', '-preset', 'faster', '-c:a', 'aac', '-b:a', '96k', tmpOut], 900000);
+        const outLen = fs.statSync(tmpOut).size;
+        await sock.sendMessage(chat, { video: { url: tmpOut }, caption: `📉 *Video Compressed* (${(outLen / (1024 * 1024)).toFixed(2)} MB)\n\nProvided by 𝐀𝐥-𝐉𝐢𝐧` }, { quoted: msg });
       } finally {
         try { if (fs.existsSync(tmpIn)) fs.unlinkSync(tmpIn); } catch {}
         try { if (fs.existsSync(tmpOut)) fs.unlinkSync(tmpOut); } catch {}

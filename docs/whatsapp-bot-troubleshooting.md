@@ -4,7 +4,7 @@
 
 ## Sound sticker does not play
 
-By default `.sticker` sends the sticker and then its sound as an audio message. The native sound-sticker format (`.sticker native` or `WA_SOUND_STICKER=1`) is experimental and WhatsApp may show it as a plain sticker: drop `native` / remove `WA_SOUND_STICKER=1` to go back to the reliable way. If the sound is missing, the bot now says why in the chat.
+`.sticker` on a video with sound sends one native sound sticker. If it shows as a plain sticker, your WhatsApp app may not have sound stickers yet (update it). Check the console for `[sticker] sound sticker sent` or `[sticker:sound] …`. `.sticker split` or `WA_SOUND_STICKER=0` sends sticker + audio separately. If anything fails, the bot says why in the chat.
 
 ## The bot logged out: where did my session go?
 

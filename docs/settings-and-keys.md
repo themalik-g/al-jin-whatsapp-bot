@@ -62,7 +62,7 @@ Commands typed in the chosen language are converted to English before they run, 
 
 ## Sound stickers
 
-`.sticker` on a video with audio sends the sticker and, right after it, its sound as an audio message. `.sticker mute` drops the audio. `.sticker native` (or `WA_SOUND_STICKER=1`) tries WhatsApp's native sound-sticker format instead (experimental). `WA_SOUND_STICKER=0` disables the native format completely.
+`.sticker` on a video with audio sends ONE native WhatsApp sound sticker (full 512×512 square, Opus audio). `.sticker split` sends sticker and audio separately, `.sticker mute` drops the audio, `.sticker fit` keeps the padded shape. Reply `.sticker` to a sound sticker someone sent to send it again. `WA_SOUND_STICKER=0` turns the native format off (sticker + audio is used instead).
 
 ## Plugin settings (v2.3.0)
 

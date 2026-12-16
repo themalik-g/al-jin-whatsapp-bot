@@ -67,8 +67,8 @@ const FUN = [
     ['guess', '🔢 Number Guess', 'Guess a number from 1 to 100.', ['.guess', '.guess <number>']],
     ['hangman', '🪢 Hangman', 'Guess the word letter by letter.', ['.hangman', '.hangman <letter>', '.hangman end']],
     ['tictactoe', '🎮 Tic-Tac-Toe', 'Play a friend or the bot. Alias: ttt.', ['.ttt @friend', '.ttt bot', '.ttt <1-9>', '.ttt end']],
-    ['hug', '🤗 Hug', 'Reaction GIF.', ['.hug [@user]']],
-    ['kiss', '😘 Kiss', 'Reaction GIF.', ['.kiss [@user]']],
+    ['hug', '🤗 Hug', 'Reaction GIF. Hugging your partner gives +1 pt.', ['.hug [@user]']],
+    ['kiss', '😘 Kiss', 'Reaction GIF. Kissing your partner gives +1 pt; kissing anyone else while you are in a relationship is cheating (−3 pts).', ['.kiss [@user]']],
     ['pat', '🫶 Pat', 'Reaction GIF.', ['.pat [@user]']],
     ['cry', '😢 Cry', 'Reaction GIF.', ['.cry']],
     ['poke', '👉 Poke', 'Reaction GIF.', ['.poke [@user]']],
@@ -139,11 +139,25 @@ const PLUGINS = [
     ['anim', '🎞 Animations', 'Edit-in-place animations: moon, tmoon, stupid, fire, hypno, ding, solarsystem, fleaveme, snake, quickheal, macoc, hand, theart, hart, loading, jio. Alias: animations.', ['.anim', '.anim <name>', '.anim stop'], true],
     ['tdl', '📥 Telegram Downloader', 'Downloads files from Telegram links or from your exported chats and sends them here. Uses the open-source tdl program.', ['.tdl <t.me link>', '.tdl <words>', '.tdl dd 1,2', '.tdl export | login | update'], true],
 ];
+const LOVE = [
+    ['date', '💌 Date', 'Ask someone out. They answer with .accept or .refuse (open for 30 min). Dating earns +10 pts per day for both.', ['.date @user']],
+    ['marry', '💍 Marry', 'Propose marriage (to your partner, or to a free person). They answer with .accept / .refuse.', ['.marry @user', '.marry (proposes to your partner)']],
+    ['lover', '🖤 Lover', 'Add a lover to your relationship (you need a partner first; they must accept). Kissing a lover counts as cheating.', ['.lover @user']],
+    ['adopt', '👶 Adopt', 'Adopt a person (they must accept) or a made-up child with a name. Children give +2 pts per day. Up to 5.', ['.adopt @user', '.adopt <name>']],
+    ['accept', '✅ Accept', 'Accepts the date / marriage / lover / adoption request sent to you.', ['.accept']],
+    ['refuse', '❌ Refuse', 'Turns down the request sent to you. Aliases: reject, decline.', ['.refuse']],
+    ['cancel', '🚫 Cancel Request', 'Withdraws the request you sent.', ['.cancel']],
+    ['breakup', '💔 Break Up', 'Ends your dating/marriage (points you earned are kept), or drops a lover. Alias: divorce.', ['.breakup', '.breakup @lover']],
+    ['love', '💞 Relationship Status', 'Shows partner, days together, lovers, children and points. Aliases: relationship, rel.', ['.love', '.love @user']],
+    ['marrytop', '🏆 Love Leaderboard', 'Top 10 people: +10/day together, +2/day per child, +1 kiss/hug your partner, −3 cheating, +0.1 per message sent. Aliases: lovetop, couplestop.', ['.marrytop']],
+    ['marrydaily', '💘 Couple of the Day', 'Every day at the chosen time the bot names 2 members as the couple of the day (dating/married people only with their partner). Group admins.', ['.marrydaily 7:00', '.marrydaily 19:30 +5', '.marrydaily off']],
+];
 const SECTIONS = [
     { id: 'xprotect', icon: '🛡️', title: 'GROUP PROTECTION+', rows: GROUP_PROTECT, adminHint: true },
     { id: 'xgroup', icon: '👥', title: 'GROUP TOOLS+', rows: GROUP_TOOLS },
     { id: 'xbot', icon: '⚙️', title: 'BOT CONTROL+', rows: BOT },
     { id: 'xfun', icon: '🎲', title: 'FUN & GAMES', rows: FUN },
+    { id: 'xlove', icon: '💞', title: 'LOVE & MARRIAGE', rows: LOVE },
     { id: 'xtools', icon: '🧰', title: 'HANDY TOOLS', rows: TOOLS },
     { id: 'xweb', icon: '🌐', title: 'WEB LOOKUPS', rows: WEB },
     { id: 'xmedia', icon: '🎞️', title: 'MEDIA STUDIO', rows: MEDIA },
@@ -166,6 +180,7 @@ const ALIASES = {
     enhance: 'remini', tgs: 'tg', stickerpack: 'tg', autoreactall: 'reactall', globalreact: 'reactall', animations: 'anim',
     moon: 'anim', tmoon: 'anim', stupid: 'anim', fire: 'anim', hypno: 'anim', ding: 'anim', solarsystem: 'anim', fleaveme: 'anim', snake: 'anim',
     quickheal: 'anim', macoc: 'anim', hand: 'anim', theart: 'anim', hart: 'anim', loading: 'anim', jio: 'anim', scan: 'anim', boot: 'anim', signal: 'anim',
+    reject: 'refuse', decline: 'refuse', divorce: 'breakup', relationship: 'love', rel: 'love', lovetop: 'marrytop', couplestop: 'marrytop', coupleoftheday: 'marrydaily',
     movies: 'movie', moviedl: 'movie', minfo: 'movieinfo', tvseries: 'series', seriesdl: 'series', cont: 'continue',
 };
 for (const [a, v] of Object.entries(ALIASES)) X_DETAILS[a] = X_DETAILS[v];

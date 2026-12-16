@@ -508,6 +508,7 @@ async function ignite(rt) {
         // ★ Log the identity status
         console.log(tag, grey(`[android-ua] status: ${JSON.stringify(identityStatus())}`));
         
+        try { import('./modules/x-love.js').then((m) => m.startLoveTicker(sock)).catch(() => {}); } catch {}   // "couple of the day" timer
         try { checkIdentityDrift((m) => console.log(tag, yellow(m))); } catch (e) { try { console.error('[identity:drift]', e?.message); } catch {} }
 
         if (rt.number && !rt.notifiedLinked) { rt.notifiedLinked = true; notifyLinked(rt); }
@@ -695,6 +696,10 @@ async function startSession(id, number = null, opts = {}) {
   if (!SESSION_ID_RE.test(String(id))) throw new Error('invalid session id');
   const existing = runtimes.get(id);
   if (existing && !existing.stopped) return { id, already: true };
+
+  // Tell the launcher about every session (also ones created at runtime by .addsession / .setsession),
+  // otherwise a restart brings back only the sessions the launcher itself knew about.
+  try { process.send?.({ type: 'host:started', sessionId: id, number: number || null }); } catch {}
 
   const rt = makeRuntime(id, number);
   rt.onPairFail = typeof opts.onPairFail === 'function' ? opts.onPairFail : null;

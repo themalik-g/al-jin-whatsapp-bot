@@ -5,6 +5,7 @@
 
 import { generatePPT } from '../lib/ppt/index.js';
 import { sendWithCta } from '../lib/buttons.js';
+import { assertInstalled } from '../lib/optional-pkgs.js';
 
 export async function pptCommand(sock, chat, msg, args) {
   const rawInput = (args || []).join(' ').trim();
@@ -17,6 +18,8 @@ export async function pptCommand(sock, chat, msg, args) {
             `• \`.ppt female reproductive system;ovaries, uterus, hormones;warm medical green;10\`\n` +
             `• \`.ppt cloud computing;;dark blue;8\``, { quoted: msg });
   }
+
+  try { assertInstalled('ppt'); } catch (e) { return sock.sendMessage(chat, { text: e.message }, { quoted: msg }); }   // before any AI call is spent
 
   const status = await sock.sendMessage(chat, {
     text: `📊 *Generating AI Presentation with Gemini…*`

@@ -236,10 +236,15 @@ function reactionCommand(kind) {
     return safe(kind, async (sock, chat, msg, args) => {
         const t = targetJid(msg, args);
         const me = senderJid(msg);
-        const caption = kind === 'cry' ? `😢 ${tag(me)} ${verb}` : t ? `${tag(me)} ${verb} ${tag(t)}` : `${tag(me)} ${verb} everyone`;
+        // partner → "kissed their partner" (+pts) · anybody else while in a relationship → "is cheating on …" (−pts)
+        let love = null;
+        if (t && (kind === 'kiss' || kind === 'hug')) {
+            try { love = await (await import('./x-love.js')).loveReaction(sock, kind, chat, msg, me, t); } catch (e) { console.error('[x:love]', e?.message); }
+        }
+        const caption = love?.caption || (kind === 'cry' ? `😢 ${tag(me)} ${verb}` : t ? `${tag(me)} ${verb} ${tag(t)}` : `${tag(me)} ${verb} everyone`);
         const { url, raw } = await reactionGif(kind);
         if (!url) return reply(sock, chat, msg, '⚠️ Could not fetch a GIF right now — try again in a moment.');
-        const mentions = [me, t].filter(Boolean);
+        const mentions = [...new Set([me, t, ...(love?.mentions || [])].filter(Boolean))];
         if (!raw) return sock.sendMessage(chat, { text: `${caption}\n${url}`, mentions }, { quoted: msg });
         if (/\.mp4(\?|$)/i.test(url)) return sock.sendMessage(chat, { video: raw, gifPlayback: true, caption, mentions }, { quoted: msg });
         try {
