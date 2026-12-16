@@ -7,6 +7,7 @@ import path from 'node:path';
 import { execFile } from 'node:child_process';
 import PQueue from 'p-queue';
 import { getMediaFromMsg } from './media-tools.js';
+import { loadPackage, pickDefault, assertInstalled } from '../lib/optional-pkgs.js';
 import { ffmpegPath } from '../lib/ffmpeg-resolver.js';
 import { chunkText } from '../lib/net.js';
 import { sendInteractive, createCtaCopy } from '../lib/buttons.js';
@@ -102,7 +103,7 @@ export async function ocrCommand(sock, chat, msg, args) {
     if (!text) {
       const lang = userLang || 'eng';
       const recognizedText = await ocrQueue.add(async () => {
-        const { createWorker } = await import('tesseract.js');
+        const { createWorker } = await loadPackage('tesseract.js', 'ocr');
         const worker = await createWorker(lang);
         try {
           const ret = await worker.recognize(media.buffer);
@@ -139,6 +140,7 @@ const BARCODE_TYPES = new Set([
 
 export async function barcodeCommand(sock, chat, msg, args) {
   try {
+    assertInstalled('barcode');
     if (!args || !args.length) {
       return sock.sendMessage(chat, {
         text: '📊 *barcode*\n\nUsage:\n• `.barcode <text>` (defaults to code128)\n• `.barcode ean13 1234567890128`\n• `.barcode qr Hello World`',
@@ -154,7 +156,7 @@ export async function barcodeCommand(sock, chat, msg, args) {
       text = args.slice(1).join(' ');
     }
 
-    const bwipjs = (await import('bwip-js')).default;
+    const bwipjs = pickDefault(await loadPackage('bwip-js', 'barcode'));
     const pngBuffer = await bwipjs.toBuffer({
       bcid: type,
       text: text,

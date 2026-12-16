@@ -680,6 +680,16 @@ const BASE_COMMAND_DETAILS = {
     description: 'Spawns and initializes a new isolated session instance.',
     usage: ['.addsession <phone_number>', '.addsession <Session ID>'],
   },
+  install: {
+    title: '📦 Install Optional Feature',
+    description: 'Adds a rarely used feature (ppt, movie, ocr, barcode, textfx) on demand. They are not installed by default to keep the bot light; the list shows how much RAM each uses.',
+    usage: ['.install', '.install <name>'],
+  },
+  uninstall: {
+    title: '🗑️ Remove Optional Feature',
+    description: 'Removes an optional feature again. Restart the bot to give its memory back.',
+    usage: ['.uninstall <name>'],
+  },
   delsession: {
     title: '🗑️ Delete Session Instance',
     description: 'Stops and deletes an existing session instance by ID.',

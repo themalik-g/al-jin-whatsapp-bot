@@ -856,6 +856,9 @@ function ensureWorker(root) {
     if (m?.type === 'wraith:linked' && m.sessionId) {
       try { children.get(m.sessionId)?.resolveLinked?.(true); } catch {}
     }
+    if (m?.type === 'host:started' && m.sessionId) {
+      if (!hosted.has(m.sessionId)) hosted.set(m.sessionId, m.number || null);   // remember sessions made at runtime
+    }
     if (m?.type === 'host:deleted' && m.sessionId) {
       hosted.delete(m.sessionId);
       children.delete(m.sessionId);
@@ -881,6 +884,8 @@ function ensureWorker(root) {
     setTimeout(() => {
       if (shuttingDown || worker) return;
       const w = ensureWorker(root);
+      // also pick up every linked session on disk (children created while the old runtime was running)
+      try { for (const sid of listExistingInstances(root)) if (!hosted.has(sid)) hosted.set(sid, null); } catch {}
       for (const [sid, num] of hosted.entries()) {
         try { w.send({ type: 'host:start', sessionId: sid, number: num || null }); } catch {}
       }

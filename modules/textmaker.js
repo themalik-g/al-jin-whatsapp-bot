@@ -3,6 +3,7 @@
 // 30 popular Ephoto 360 textmaker commands
 // ─────────────────────────────────────────────
 import { EPHOTO_EFFECTS, createEphotoImage } from '../lib/ephoto360.js';
+import { assertInstalled } from '../lib/optional-pkgs.js';
 import { sendWithCta } from '../lib/buttons.js';
 
 function parseTextArgs(args, isDual) {
@@ -33,6 +34,8 @@ export async function handleTextmakerCommand(sock, chat, msg, effectKey, args) {
   if (!effect) {
     return sock.sendMessage(chat, { text: `❌ Unknown textmaker effect: *${effectKey}*` }, { quoted: msg });
   }
+
+  try { assertInstalled('textfx'); } catch (e) { return sock.sendMessage(chat, { text: e.message }, { quoted: msg }); }
 
   const { text1, text2 } = parseTextArgs(args, effect.dual);
 

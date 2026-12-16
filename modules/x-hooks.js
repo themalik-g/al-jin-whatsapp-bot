@@ -9,6 +9,7 @@
 //  member hook  : antifake · "who left" log
 // ─────────────────────────────────────────────
 import { guardMessage, enforce } from './x-guard.js';
+import { loveOnMessage } from './x-love.js';
 import { globalReact } from './x-react.js';
 import { migrateAction } from '../lib/guard-core.js';
 import { store, isGroup, senderIds, isOwnerMsg, prefix, isSenderAdmin, isBotAdmin, tag, duration, contextOf, unwrap, pick } from '../lib/x.js';
@@ -100,6 +101,9 @@ export async function onMessage(sock, chat, msg, text) {
         }
         return false;
     }
+
+    // love points: +0.1 per message for people in a relationship (includes the owner's own messages)
+    try { loveOnMessage(sock, chat, msg); } catch (e) { console.error('[x-love]', e?.message); }
 
     if (fromMe) return false;
     const cfg = groupCfg().data[chat];

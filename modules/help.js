@@ -620,6 +620,8 @@ export const REGISTRY = [
       c('.setsession <number|Session ID>', true),
       c('.addsession <number|Session ID>', true),
       c('.delsession <id>', true),
+      c('.install [name]', true),
+      c('.uninstall <name>', true),
       c('.setvar <key> <value>', true),
       c('.getvar <key|all>', true),
       c('.delvar <key>', true),

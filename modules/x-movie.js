@@ -217,6 +217,7 @@ async function startSearch(sock, chat, msg, kind, query, extra = {}) {
   const variants = rq.variants.slice(0, 4);
   const settled = await Promise.allSettled(variants.map((v) => searchMoviebox(v, kind)));
   const mbDown = settled.length > 0 && settled.every((r) => r.status === 'rejected');
+  const mbMissing = settled.some((r) => r.status === 'rejected' && r.reason?.notInstalled);
   for (const r of settled) if (r.status === 'rejected') console.warn('[moviebox search error]:', r.reason?.message || r.reason);
   const mbSeen = new Set(); const mbList = [];
   for (const r of settled) {
@@ -257,13 +258,17 @@ async function startSearch(sock, chat, msg, kind, query, extra = {}) {
       return;
     }
     await editStatus(sock, chat, status,
-      `❌ Nothing found for *${rq.shown || query}*.${mbDown ? '\n_Moviebox did not answer — check the bot log for "[moviebox search error]"._' : ''}` +
+      `❌ Nothing found for *${rq.shown || query}*.${mbMissing ? `\n📦 _The full movie catalogue is not installed. Use_ \`${P()}install movie\` _to add it._` : mbDown ? '\n_Moviebox did not answer — check the bot log for "[moviebox search error]"._' : ''}` +
       `\nTry just the main words (no quality or year).${aiConfigured() ? '' : `\n💡 _Add a free key for smart title matching:_ \`${P()}setvar GROQ_API_KEY <key>\` _or_ \`GEMINI_API_KEY\``}`);
     return;
   }
 
   const hasMb = results.some((r) => r.source === 'moviebox');
-  const note = !hasMb ? `⚠️ _${mbDown ? 'Moviebox did not respond' : 'Moviebox has no match'} — showing public-domain titles only._` : '';
+  const note = !hasMb
+    ? (mbMissing
+      ? `📦 _The full movie catalogue is not installed — showing public-domain titles only. Use_ \`${P()}install movie\` _to add it (about 90 MB of RAM while downloading)._`
+      : `⚠️ _${mbDown ? 'Moviebox did not respond' : 'Moviebox has no match'} — showing public-domain titles only._`)
+    : '';
   const shownQuery = rq.shown || query;
   const token = newSession({ stage: 'title', kind, chat, query: shownQuery, results, offset: 0, note, ...extra });
   await sendTitlePage(sock, chat, msg, token, sessions.get(token));

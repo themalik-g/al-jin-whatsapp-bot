@@ -178,6 +178,8 @@ const getstatusCommand  = lazy('./modules/owner.js', 'getstatusCommand');
 const getpairCommand    = lazy('./modules/owner.js', 'getpairCommand');
 const setsessionCommand = lazy('./modules/owner.js', 'setsessionCommand');
 const addsessionCommand = lazy('./modules/owner.js', 'addsessionCommand');
+const installCommand = lazy('./modules/install.js', 'installCommand');
+const uninstallCommand = lazy('./modules/install.js', 'uninstallCommand');
 const delsessionCommand = lazy('./modules/owner.js', 'delsessionCommand');
 const setvarCommand     = lazy('./modules/owner.js', 'setvarCommand');
 const getvarCommand     = lazy('./modules/owner.js', 'getvarCommand');
@@ -296,7 +298,7 @@ const CRITICAL_COMMANDS = new Set([
   'approveall', 'declineall', 'leave', 'join',
   'mute', 'unmute', 'archive', 'unarchive', 'clearchat',
   'rejectcalls', 'setpp', 'setabout', 'chatstats', 'setsession',
-  'addsession', 'delsession', 'replymode',
+  'addsession', 'delsession', 'replymode', 'install', 'uninstall',
   'setvar', 'getvar', 'delvar',
   'addowner', 'delowner', 'ownerlist', 'setowner', 'dlcap', 'disk',
   'cpulimit', 'ramlimit', 'cpu', 'gpu', 'ram', 'rom', 'imenu',
@@ -970,6 +972,8 @@ export async function dispatch(sock, update, sessionId = 'main') {
           case 'getpair': await getpairCommand(csock, chat, msg, rest); break;
           case 'setsession': await setsessionCommand(csock, chat, msg, rest); break;
           case 'addsession': await addsessionCommand(csock, chat, msg, rest); break;
+          case 'install': await installCommand(csock, chat, msg, rest); break;
+          case 'uninstall': await uninstallCommand(csock, chat, msg, rest); break;
           case 'delsession': await delsessionCommand(csock, chat, msg, rest); break;
           case 'setvar': await setvarCommand(csock, chat, msg, rest); break;
           case 'getvar': await getvarCommand(csock, chat, msg, rest); break;

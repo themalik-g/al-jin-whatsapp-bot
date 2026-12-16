@@ -83,3 +83,6 @@ vault/
 
 # translation cache
 state/i18n/
+
+# optional feature packages installed from chat (.install) — reinstall with .install
+optional-packages/
