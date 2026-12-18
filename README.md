@@ -21,7 +21,7 @@ Anti-delete · anti-edit detection · view-once auto-send to DM · custom pairin
 [![Documentation](https://img.shields.io/badge/Browse-Documentation-a78bfa?style=for-the-badge&logo=gitbook&logoColor=white&labelColor=1b2140)](docs/README.md)
 [![Light version](https://img.shields.io/badge/Low_RAM-Al--Jin_Lite-00f0ff?style=for-the-badge&logo=github&logoColor=white&labelColor=1b2140)](https://github.com/themalik-g/al-jin-lite)
 
-[![Version](https://img.shields.io/badge/version-2.5.0-00f0ff?style=flat-square&labelColor=1b2140)](https://github.com/themalik-g/al-jin-whatsapp-bot/releases)
+[![Version](https://img.shields.io/badge/version-2.6.0-00f0ff?style=flat-square&labelColor=1b2140)](https://github.com/themalik-g/al-jin-whatsapp-bot/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-00ff88?style=flat-square&labelColor=1b2140)](LICENSE)
 [![Node.js](https://img.shields.io/badge/node-22.13%2B-3c873a?style=flat-square&logo=nodedotjs&logoColor=white&labelColor=1b2140)](https://nodejs.org)
 [![Baileys](https://img.shields.io/badge/Baileys-7.2.4-25d366?style=flat-square&logo=whatsapp&logoColor=white&labelColor=1b2140)](https://github.com/WhiskeySockets/Baileys)
@@ -139,7 +139,7 @@ Every method ends the same way: the bot prints an **8-character pairing code**, 
 Link once on the Al-Jin session site (QR or pairing code), get a short `Aljin…` Session ID (for example `Aljink7x2mq4p9a`), and any host can start the bot with it. No pairing code is asked again.
 
 <p align="center">
-  <a href="https://YOUR-PAIRING-SITE-URL"><img src="assets/get-session-id.svg" alt="Get pairing code" width="520"></a>
+  <a href="https://aljin.freesrv.com/"><img src="assets/get-session-id.svg" alt="Get pairing code" width="520"></a>
 </p>
 
 Set `SESSION_ID` (and `SESSION_API`) as a panel variable, in `.env`, at the top of `index.js`, or with `node index.js --session-id=Aljin...`. The launchers you download from the session site already contain both. Guide: [Session ID](docs/session-id.md).
@@ -303,8 +303,6 @@ Stuck while deploying? Message the developer on WhatsApp. Support is free and ne
 
 <div align="center"><img src="assets/divider.svg" width="100%" alt=""/></div>
 
-<div align="center"><img src="assets/divider.svg" width="100%" alt=""/></div>
-
 ## Features at a glance
 
 <details>
@@ -346,13 +344,15 @@ Everything beyond this page lives in [`docs/`](docs/README.md).
 | 🎮 Using the bot | [Features](docs/features.md) · [Commands](docs/whatsapp-bot-commands.md) · [Categories](docs/command-categories.md) · [Stealth](docs/stealth.md) · [Settings and keys](docs/settings-and-keys.md) · [Configuration](docs/whatsapp-bot-configuration.md) |
 | 🎬 Dedicated engines | [Movies and series](docs/whatsapp-movie-series-downloader.md) · [Books](docs/book-downloader.md) · [Islamic tools](docs/islamic-tools.md) · [Subtitles](docs/subtitles.md) · [PowerPoint](docs/presentations.md) |
 | 🔧 Help | [Troubleshooting](docs/whatsapp-bot-troubleshooting.md) · [FAQ](docs/faq.md) · [Support](docs/support.md) |
-| 🏗️ Reference | [Project structure](docs/project-structure.md) · [Architecture](docs/whatsapp-bot-architecture.md) · [JID system](docs/whatsapp-jid-system.md) · [Changelog](docs/changelog/README.md) · [Al-Jin vs other bots](docs/al-jin-vs-other-whatsapp-bots.md) |
+| 🏗️ Reference | [Project structure](docs/project-structure.md) · [Architecture](docs/whatsapp-bot-architecture.md) · [JID system](docs/whatsapp-jid-system.md) · [Changelog](docs/changelog/README.md) · [Al-Jin vs Levanter, Knight Bot and more](docs/al-jin-vs-levanter-knightbot.md) · [Al-Jin vs other bots](docs/al-jin-vs-other-whatsapp-bots.md) |
 | 🤝 Project | [Contributing](docs/contributing.md) · [MIT License](LICENSE) |
 
 </details>
 <div align="center"><img src="assets/divider.svg" width="100%" alt=""/></div>
 
 ## Why choose Al-Jin
+
+Al-Jin is, in our assessment, almost the best open-source bot for people who want **stock Baileys, active maintenance and free support in one package**. The honest comparison, including where Levanter, Knight Bot and others are the better pick, is in [docs/al-jin-vs-levanter-knightbot.md](docs/al-jin-vs-levanter-knightbot.md).
 
 <details>
 <summary><b>Compare Al-Jin with cloud bots and other self-hosted bots</b></summary>
@@ -364,7 +364,7 @@ Everything beyond this page lives in [`docs/`](docs/README.md).
 | Price | Free | Monthly fee | Free |
 | Data location | Your device | Provider's cloud | Your device |
 | Deployment | One file, one command | Sign-up and dashboard | Usually manual |
-| Baileys | Original v7.2.4, unmodified | n/a | Often a custom fork |
+| Baileys | Original upstream v7.2.4 from npm, no fork | n/a | Often a custom fork |
 | View-once on stock Baileys | One of the rare few | Rare even on forks | Fork required |
 | Anti-delete / anti-edit | Built in | Often paid | Varies |
 | View-once saver | Built in | Rare | Varies |
@@ -372,7 +372,7 @@ Everything beyond this page lives in [`docs/`](docs/README.md).
 | Free AI chat | Built in | Limited | Varies |
 | Update speed | Same-day, every Baileys release | Depends on vendor | Varies |
 
-Detailed comparison: [Al-Jin vs other WhatsApp bots](docs/al-jin-vs-other-whatsapp-bots.md).
+Head-to-head with Levanter, Knight Bot and others, including where they win: [Al-Jin vs Levanter, Knight Bot and more](docs/al-jin-vs-levanter-knightbot.md). Feature-by-feature table: [Al-Jin vs other WhatsApp bots](docs/al-jin-vs-other-whatsapp-bots.md).
 
 </details>
 <div align="center"><img src="assets/divider.svg" width="100%" alt=""/></div>
