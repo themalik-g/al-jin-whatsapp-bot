@@ -4,7 +4,7 @@
 //   .collections [number]  → catalog collections
 //   .community list | create <name> | <description> | link <community id> | unlink <community id>
 //              | groups [community id] | leave <community id> confirm
-// Uses the Baileys 7.2.1 catalog and community calls.
+// Uses the Baileys 7.2.4 catalog and community calls.
 // ─────────────────────────────────────────────
 import { reply, isGroup, targetJid, prefix } from '../lib/x.js';
 

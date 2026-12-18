@@ -60,7 +60,7 @@ function zonedTimeToUtc({ year, month, day, h24, minute }, timeZone) {
 }
 
 // ── Scan-based date/time parser ─────────────────────────────────────────────
-function parseDateTime(tokens) {
+export function parseDateTime(tokens) {
   if (tokens.length < 4) {
     return { ok: false, error: 'Missing date/time. Need: `dd,mm,yy hour minute am/pm`' };
   }

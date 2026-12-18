@@ -10,6 +10,9 @@ import { adminAction, toggleProtection, handleProtection } from './modules/admin
 import { presenceCommand, shouldReadReceipts, applyAutoPresence } from './modules/presence.js';
 import { activityCommand, trackActivity } from './modules/activity.js';
 import { scheduleCommand } from './modules/schedule.js';
+const nscheduleCommand = (...a) => import('./modules/native.js').then(m => m.nscheduleCommand(...a));
+const stickerpackCommand = (...a) => import('./modules/native.js').then(m => m.stickerpackCommand(...a));
+const usernameCommand = (...a) => import('./modules/native.js').then(m => m.usernameCommand(...a));
 import { cacheChannelFromMessage } from './core/jid-resolver.js';
 import { getPrefix, getReplyMode, setReplyMode } from './core/settings.js';
 import { isOwner, primeSenderIdentity } from './core/identity.js';
@@ -288,7 +291,7 @@ function getEphotoList() {
 
 // ─────────────────────────────────────────────
 const CRITICAL_COMMANDS = new Set([
-  'ghost', 'peek', 'lurk', 'schedule', 'disappearing', 'hddp', 'fulldp',
+  'ghost', 'peek', 'lurk', 'schedule', 'nschedule', 'username', 'stickerpack', 'disappearing', 'hddp', 'fulldp',
   'vv', 'viewonce',
   'kick', 'add', 'promote', 'demote',
   'antilink', 'antispam', 'antisticker',
@@ -575,7 +578,7 @@ export async function dispatch(sock, update, sessionId = 'main') {
         'antipromote', 'antidemote', 'purge', 'antibot', 'warn', 'warns', 'resetwarns', 'privacy', 'stealfull',
         'hddp', 'fulldp', 'vv', 'viewonce',
         'tagallnoadmin', 'hidetagnoadmin', 'apk', 'betaapk', 'mobileinfo', 'laptopinfo',
-        'igzip', 'igstory', 'igsearch', 'igprofile', 'jin', 'jincreate',
+        'igzip', 'igstory', 'igsearch', 'igprofile', 'jin', 'jincreate', 'nschedule', 'stickerpack', 'sp', 'username',
         'gpt', 'claude', 'grok', 'deepseek', 'kimi',
         'kb', 'kbstart',
         'jindl', 'jinvideo', 'jinytsearch', 'jinimage', 'jinai', 'jinapk',
@@ -860,6 +863,10 @@ export async function dispatch(sock, update, sessionId = 'main') {
           case 'hadith': await helpCommand(csock, chat, msg, ['islamic']); break;
           case 'usermanual': await usermanualCommand(csock, chat, msg); break;
           case 'schedule': await scheduleCommand(csock, chat, msg, rest); break;
+          case 'nschedule': await nscheduleCommand(csock, chat, msg, rest); break;
+          case 'stickerpack':
+          case 'sp': await stickerpackCommand(csock, chat, msg, rest); break;
+          case 'username': await usernameCommand(csock, chat, msg, rest); break;
           case 'kick': await adminAction(csock, chat, msg, rest, 'remove'); break;
           case 'add': await adminAction(csock, chat, msg, rest, 'add'); break;
           case 'promote': await adminAction(csock, chat, msg, rest, 'promote'); break;

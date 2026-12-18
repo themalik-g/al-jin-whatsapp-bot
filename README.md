@@ -11,7 +11,7 @@
 </p>
 
 
-**Working view-once on Baileys v7.2.1 · nearly 400 commands · deploys with a single file**
+**Working view-once on Baileys v7.2.4 · nearly 400 commands · deploys with a single file**
 
 Anti-delete · anti-edit detection · view-once auto-send to DM · custom pairing code · native buttons · YouTube, movie, series and book downloaders · scheduling · group management · multi-session · one-command KataBump deploy · Quran and Islamic search
 
@@ -24,7 +24,7 @@ Anti-delete · anti-edit detection · view-once auto-send to DM · custom pairin
 [![Version](https://img.shields.io/badge/version-2.5.0-00f0ff?style=flat-square&labelColor=1b2140)](https://github.com/themalik-g/al-jin-whatsapp-bot/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-00ff88?style=flat-square&labelColor=1b2140)](LICENSE)
 [![Node.js](https://img.shields.io/badge/node-22.13%2B-3c873a?style=flat-square&logo=nodedotjs&logoColor=white&labelColor=1b2140)](https://nodejs.org)
-[![Baileys](https://img.shields.io/badge/Baileys-7.2.1-25d366?style=flat-square&logo=whatsapp&logoColor=white&labelColor=1b2140)](https://github.com/WhiskeySockets/Baileys)
+[![Baileys](https://img.shields.io/badge/Baileys-7.2.4-25d366?style=flat-square&logo=whatsapp&logoColor=white&labelColor=1b2140)](https://github.com/WhiskeySockets/Baileys)
 [![Stars](https://img.shields.io/github/stars/themalik-g/al-jin-whatsapp-bot?style=flat-square&logo=github&labelColor=1b2140&color=ffd700)](https://github.com/themalik-g/al-jin-whatsapp-bot/stargazers)
 [![Forks](https://img.shields.io/github/forks/themalik-g/al-jin-whatsapp-bot?style=flat-square&logo=github&labelColor=1b2140&color=00f0ff)](https://github.com/themalik-g/al-jin-whatsapp-bot/network/members)
 [![Issues](https://img.shields.io/github/issues/themalik-g/al-jin-whatsapp-bot?style=flat-square&labelColor=1b2140&color=ff6b6b)](https://github.com/themalik-g/al-jin-whatsapp-bot/issues)
@@ -76,7 +76,7 @@ Free support, always. Not "free tier". Not "premium support plan". Free. Message
 
 ## Overview
 
-**Al-Jin** is a free, open-source **WhatsApp bot** for Node.js 22.13+, built on the **original [Baileys](https://github.com/WhiskeySockets/Baileys) `v7.2.1`**, with no custom fork. It links to your account through **Linked Devices** with an 8-character pairing code (no QR scan) and runs on your own VPS, PC, phone or hosting panel. It ships with nearly 400 commands: media downloaders, message recovery, scheduling, group moderation, free AI chat, stickers, movies, books and Islamic tools.
+**Al-Jin** is a free, open-source **WhatsApp bot** for Node.js 22.13+, built on the **original [Baileys](https://github.com/WhiskeySockets/Baileys) `v7.2.4`**, with no custom fork. It links to your account through **Linked Devices** with an 8-character pairing code (no QR scan) and runs on your own VPS, PC, phone or hosting panel. It ships with nearly 400 commands: media downloaders, message recovery, scheduling, group moderation, free AI chat, stickers, movies, books and Islamic tools.
 
 Its main strength is how easy it is to deploy: **one file, one command, one pairing code**, on every platform.
 
@@ -87,11 +87,11 @@ Its main strength is how easy it is to deploy: **one file, one command, one pair
 
 ## Built-in features (no custom fork needed)
 
-Many WhatsApp bots need a custom Baileys fork or extra plugins for the good parts. **Al-Jin ships them all built in, on the original upstream Baileys `v7.2.1`**, so you keep upstream security and protocol fixes:
+Many WhatsApp bots need a custom Baileys fork or extra plugins for the good parts. **Al-Jin ships them all built in, on the original upstream Baileys `v7.2.4`**, so you keep upstream security and protocol fixes:
 
 - 🔑 **Custom pairing code**: readable 8-character codes such as `ALMEHTAB` instead of random ones, with automatic fallback.
 - 🔘 **Native buttons**: real WhatsApp interactive buttons, lists, copy and URL buttons, with no button fork. Plain text is the default because it shows on every client; switch with `.replymode text|poll|list|buttons`.
-- 👁️ **View-once auto-send to DM**: `.peek auto on` forwards every view-once photo and video to your DM (or the same chat). Works on Baileys 7.2.1.
+- 👁️ **View-once auto-send to DM**: `.peek auto on` forwards every view-once photo and video to your DM (or the same chat). Works on Baileys 7.2.4.
 - ✏️ **Anti-edit detection**: see the original text of edited messages, together with anti-delete for text, images, video, documents and voice notes.
 - 🚀 **One-command KataBump deploy** (open to everyone, or try it at [wa.me/insaf.pk](https://wa.me/insaf.pk)): `.kb <api>,<server id>,<number>` wipes a server, installs Al-Jin Lite, sets your number and sends you the pairing code, editing a single progress message at every step.
 - 🔀 **Multi-session**: several WhatsApp numbers from one install (`.addsession`, `.setsession`).
@@ -121,7 +121,7 @@ Many WhatsApp bots need a custom Baileys fork or extra plugins for the good part
 | **🔀 Flawless multi-session** | Run several WhatsApp numbers from one install. |
 | **💬 Four reply modes** | Selection prompts as text (default, shows on every client), poll, list menu or buttons: `.replymode text\|poll\|list\|buttons`. |
 | **🌐 135 languages** | The bot answers in your language: `.lang <name>`, `.lang list`, `.lang reset`. Commands can be typed in that language too. |
-| **🔒 Original Baileys v7.2.1** | No custom fork, so you stay on the upstream security and protocol fixes. |
+| **🔒 Original Baileys v7.2.4** | No custom fork, so you stay on the upstream security and protocol fixes. |
 | **📖 Built-in manual** | Guide and details of every feature through a WhatsApp list: send `.menu`, or `.usermanual` for the PDF. |
 | **🆓 Fully open source** | MIT licence. No paid tiers, no subscriptions. |
 
@@ -364,7 +364,7 @@ Everything beyond this page lives in [`docs/`](docs/README.md).
 | Price | Free | Monthly fee | Free |
 | Data location | Your device | Provider's cloud | Your device |
 | Deployment | One file, one command | Sign-up and dashboard | Usually manual |
-| Baileys | Original v7.2.1, unmodified | n/a | Often a custom fork |
+| Baileys | Original v7.2.4, unmodified | n/a | Often a custom fork |
 | View-once on stock Baileys | One of the rare few | Rare even on forks | Fork required |
 | Anti-delete / anti-edit | Built in | Often paid | Varies |
 | View-once saver | Built in | Rare | Varies |

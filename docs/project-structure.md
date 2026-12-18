@@ -8,7 +8,7 @@ The `runtime` folders (`instances/`, `vault/`) are created on first run and are 
 
 ## Tech stack
 
-Node.js 22.13+ (ESM) · [Baileys](https://github.com/WhiskeySockets/Baileys) `7.2.1` (original, unforked) · FFmpeg · yt-dlp · Tesseract.js · PptxGenJS · PM2 · Docker.
+Node.js 22.13+ (ESM) · [Baileys](https://github.com/WhiskeySockets/Baileys) `7.2.4` (original, unforked) · FFmpeg · yt-dlp · Tesseract.js · PptxGenJS · PM2 · Docker.
 
 ## Diagram
 
