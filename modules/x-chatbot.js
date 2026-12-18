@@ -12,8 +12,9 @@ import { getPrefix } from '../core/settings.js';
 import { setVar, delVar } from '../core/vars.js';
 import { ownerJid } from '../core/identity.js';
 import { perSession } from '../core/context.js';
-import { providerChat, PROVIDER_KEYS } from '../lib/llm.js';
-import { aiKey } from '../lib/ai.js';
+import { groqChat, geminiChat, openaiChat, PROVIDER_KEYS } from '../lib/llm.js';
+import { aiKey, aiChat } from '../lib/ai.js';
+import { race } from '../lib/ai-race.js';
 import { getIndex, manualFor } from '../lib/bot-manual.js';
 import * as C from '../lib/aichat-core.js';
 import * as U from '../lib/aichat-store.js';
@@ -45,9 +46,14 @@ const idKey = (msg) => {
 const ownIds = (sock) => [sock.user?.id, sock.user?.lid].filter(Boolean).map(digits);
 const presence = (sock, chat, state) => { try { sock.sendPresenceUpdate(state, chat); } catch {} };
 
-const Q = perSession(() => ({ run: 0, wait: [] }));           // at most 2 AI calls at once (keeps RAM and rate limits calm)
+const MAX_PARALLEL = 4;          // AI calls at once; each one is time-boxed, so the queue cannot stall
+const BATCH_MS = 1200;           // quick follow-up messages are answered together, once
+const HISTORY = { max: 6, maxAgeMs: 3 * 3600_000 };   // only the live conversation; older things live on as saved facts
+const BOT_QUESTION = /\b(bot|command|commands|menu|help|prefix|session|pair|install|setting|settings|sticker|download|how to|how do|kaise|kese)\b|کیسے|بوٹ|کمانڈ/i;
+
+const Q = perSession(() => ({ run: 0, wait: [] }));
 async function limited(fn) {
-    if (Q.run >= 2) await new Promise((r) => Q.wait.push(r));
+    while (Q.run >= MAX_PARALLEL) await new Promise((r) => Q.wait.push(r));
     Q.run++;
     try { return await fn(); } finally { Q.run--; Q.wait.shift()?.(); }
 }
@@ -55,16 +61,24 @@ const userLimit = perSession(() => new Map());
 const chatLimit = perSession(() => new Map());
 const pausedUntil = perSession(() => new Map());
 const notified = perSession(() => new Map());
+const failNotice = perSession(() => new Map());
+const inbox = perSession(() => new Map());        // chat:person → messages waiting to be answered
+const health = perSession(() => ({ error: '', at: 0, ms: 0 }));
 
-/** Runs the chosen engine; if it fails, the keyless free engines act as a backup. */
-async function generate(messages, opts) {
+/** Chosen engine first, then every backup; a slow or broken one never holds up the reply. */
+async function generate(messages, opts, deadlineMs) {
     const sel = cfgStore().data.provider;
-    try { return { ...(await providerChat(sel, messages, opts)), note: '' }; }
-    catch (e) {
-        if (sel === 'auto' || sel === 'free') throw e;
-        const why = e?.status === -1 ? 'no API key yet' : 'failed';
-        try { return { ...(await providerChat('free', messages, opts)), note: ` · ${LABEL[sel].split(' ')[0]} ${why} → Free` }; } catch { throw e; }
-    }
+    const keyed = { groq: groqChat, gemini: geminiChat, gpt: openaiChat };
+    const wanted = sel === 'auto' ? ['groq', 'gemini'] : sel === 'free' ? [] : [sel];
+    const engines = wanted.filter((id) => aiKey(PROVIDER_KEYS[id]))
+        .map((id) => ({ name: id, run: () => keyed[id](messages, opts) }));
+    const free = (name, only) => ({ name, run: () => aiChat(messages, { maxTokens: opts.maxTokens, only }) });
+    engines.push(free('kilo', ['kilo']), free('pollinations', ['pollinations']));
+    if (sel === 'auto') engines.push(free('other', ['openrouter', 'puter']));
+
+    const r = await race(engines, { deadlineMs });
+    const missed = keyed[sel] && r.engine !== sel ? ` · ${LABEL[sel].split(' ')[0]} ${aiKey(PROVIDER_KEYS[sel]) ? 'was unavailable' : 'has no key'} → backup` : '';
+    return { text: r.text, model: r.model, provider: r.provider || r.engine, note: missed };
 }
 
 /** false once the owner switched this kind of automatic reply off (commands are always allowed). */
@@ -84,15 +98,17 @@ async function converse({ kind, key, chat, pushName, text, group, isOwner = fals
     if (pushName && !user.wa) user.wa = String(pushName).slice(0, 40);
 
     const idx = await getIndex();
-    const manual = manualFor(idx, `${text} ${C.promptHistory(user).slice(-1)[0]?.content || ''}`, P());
-    const wantNames = kind === 'command' || !!manual || /\b(bot|command|menu|help|prefix|session|pair|install)\b/i.test(text);
+    const history = C.promptHistory(user, { ...HISTORY, now });
+    // the bot manual is large, so it is attached only when the message is actually about the bot
+    const aboutBot = kind === 'command' || BOT_QUESTION.test(text);
+    const manual = aboutBot ? manualFor(idx, `${text} ${history.slice(-1)[0]?.content || ''}`, P()) : '';
     const system = C.buildSystemPrompt({
-        kind, prefix: P(), manual, commandNames: wantNames ? idx.names : [], user, group,
+        kind, prefix: P(), manual, commandNames: aboutBot ? idx.names : [], user, group,
         assistant: cfg.assistant, firstContact: kind === 'assistant' && !user.introduced, isOwner,
     });
-    const messages = [{ role: 'system', content: system }, ...C.promptHistory(user), { role: 'user', content: String(text).slice(0, 4000) }];
+    const messages = [{ role: 'system', content: system }, ...history, { role: 'user', content: String(text).slice(0, 4000) }];
     // checked again after waiting in the queue: nothing is sent to the AI once switched off
-    const res = await limited(() => (stillOn(kind, chat) ? generate(messages, { purpose: 'fast', maxTokens, temperature: 0.6 }) : null));
+    const res = await limited(() => (stillOn(kind, chat) ? generate(messages, { purpose: 'fast', maxTokens, temperature: 0.6 }, kind === 'command' ? 45000 : 30000) : null));
     if (!res) return null;
 
     const tags = C.extractTags(res.text);
@@ -223,7 +239,10 @@ export const assistant = safe('assistant', async (sock, chat, msg, args) => {
             `• People who use the bot: ${a.on ? 'I reply to every message in private' : 'off'}\n` +
             `• Everybody else in private (\`private\`): ${a.on && a.private ? '🟢 I introduce myself and handle them' : '🔴 ignored'}\n` +
             `• Tell you about important messages (\`notify\`): ${a.notify ? 'on' : 'off'}\n` +
-            `• My name (\`ainame\`): ${a.ainame || 'Al-Jin'}\n• Name I use for you: ${a.name || '_not set_'}\n• Special instructions: ${a.info || '_none_'}\n\n` +
+            `• My name (\`ainame\`): ${a.ainame || 'Al-Jin'}\n• Name I use for you: ${a.name || '_not set_'}\n• Special instructions: ${a.info || '_none_'}\n` +
+            `• Last reply took: ${health.ms ? `${(health.ms / 1000).toFixed(1)}s` : '_no reply yet_'}\n` +
+            (health.error ? `• Last AI problem: ${health.error}\n` : '') +
+            `\n` +
             `\`${p}assistant on|off\` · \`${p}assistant private on|off\` · \`${p}assistant notify on|off\`\n` +
             `\`${p}assistant ainame <assistant name>\` · \`${p}assistant ainame clear\`\n` +
             `\`${p}assistant name <your name>\` · \`${p}assistant info <what I should say / do>\` · \`${p}assistant info clear\`\n\n` +
@@ -303,6 +322,7 @@ function addressedToBot(sock, msg, text) {
  */
 export function aiOnMessage(sock, chat, msg, text) {
     try {
+        text = text || textOfMessage(msg.message);      // disappearing-message chats wrap the text
         if (!text || msg.key.fromMe || chat === 'status@broadcast' || chat.endsWith('@newsletter') || chat.endsWith('@broadcast')) return;
         const p = P();
         if (text.startsWith(p)) { markBotUser(msg, text); return; }
@@ -325,30 +345,74 @@ export function aiOnMessage(sock, chat, msg, text) {
             kind = 'assistant';
         }
 
-        const now = Date.now();
-        if ((pausedUntil.get(chat) || 0) > now) return;
-        if (!C.allow(chatLimit, chat, 40, 5 * 60_000, now)) { pausedUntil.set(chat, now + 10 * 60_000); console.error('[ai] too many replies in', chat, '- pausing 10 min'); return; }
-        if (!C.allow(userLimit, `${chat}:${key}`, 15, 10 * 60_000, now)) return;
-
-        respond(sock, chat, msg, text, kind, key, group, owner).catch((e) => console.error('[ai:auto]', e?.message));
+        enqueue(sock, chat, msg, text, kind, key, group, owner);
     } catch (e) { console.error('[ai:hook]', e?.message); }
 }
 
+/** Collects quick follow-ups and answers each person one reply at a time, in order. */
+function enqueue(sock, chat, msg, text, kind, key, group, owner) {
+    const id = `${chat}:${key}`;
+    let box = inbox.get(id);
+    if (!box) { box = { items: [], busy: false, timer: null }; inbox.set(id, box); }
+    box.items.push({ msg, text });
+    if (box.items.length > 5) box.items.shift();
+    if (box.busy) return;                             // picked up when the current reply is sent
+    clearTimeout(box.timer);
+    box.timer = setTimeout(async () => {
+        box.busy = true;
+        try {
+            while (box.items.length) {
+                const batch = box.items.splice(0);
+                if (!withinLimits(chat, id)) break;
+                const last = batch[batch.length - 1].msg;
+                await respond(sock, chat, last, batch.map((b) => b.text).join('\n'), kind, key, group, owner);
+            }
+        } catch (e) { console.error('[ai:auto]', e?.message); }
+        inbox.delete(id);
+    }, BATCH_MS);
+}
+
+/** loop / spam protection */
+function withinLimits(chat, id, now = Date.now()) {
+    if ((pausedUntil.get(chat) || 0) > now) return false;
+    if (!C.allow(chatLimit, chat, 60, 5 * 60_000, now)) { pausedUntil.set(chat, now + 10 * 60_000); console.error('[ai] too many replies in', chat, '- pausing 10 min'); return false; }
+    if (!C.allow(userLimit, id, 30, 10 * 60_000, now)) { console.error('[ai] reply limit reached for', id); return false; }
+    return true;
+}
+
+async function tellOwner(sock, who, key, note) {
+    try { await sock.sendMessage(ownerJid(), { text: `🔔 *Assistant note*\n\nFrom: *${who}* (+${key})\n${note}\n\n_Open their chat to reply yourself._` }); }
+    catch (e) { console.error('[ai:notify]', e?.message); }
+}
+
 async function respond(sock, chat, msg, text, kind, key, group, owner) {
+    if (!stillOn(kind, chat)) return;
+    const started = Date.now();
+    const quote = group ? { quoted: msg } : undefined;
     presence(sock, chat, 'composing');
+    const typing = setInterval(() => presence(sock, chat, 'composing'), 8000);   // WhatsApp drops "typing…" after a few seconds
     let r;
     try {
         r = await converse({ kind, key, chat, pushName: msg.pushName, text, group, isOwner: owner, maxTokens: 600 });
-    } catch (e) { presence(sock, chat, 'paused'); console.error('[ai:auto] no answer:', String(e.message).slice(0, 160)); return; }
-    presence(sock, chat, 'paused');
+    } catch (e) {
+        health.error = String(e.message).slice(0, 200); health.at = Date.now();
+        console.error('[ai:auto] no answer:', health.error);
+        // never leave someone who is waiting for a reply in silence (at most one notice per 10 minutes)
+        const waiting = !group || cfgStore().data.auto[chat] === 'mention';
+        if (waiting && stillOn(kind, chat) && C.allow(failNotice, chat, 1, 10 * 60_000)) {
+            const passOn = kind === 'assistant' && cfgStore().data.assistant.notify;
+            await sock.sendMessage(chat, { text: passOn ? 'I can\u2019t reply properly right now. I\u2019ve passed your message on.' : 'I can\u2019t reply properly right now. Please try again in a few minutes.' }, quote);
+            if (passOn) await tellOwner(sock, msg.pushName || 'Someone', key, `The AI could not answer this message:\n${text.slice(0, 300)}`);
+        }
+        return;
+    } finally { clearInterval(typing); presence(sock, chat, 'paused'); }
+
     if (!r?.answer || !stillOn(kind, chat)) return;
-    await sock.sendMessage(chat, { text: r.answer }, group ? { quoted: msg } : undefined);
+    await sock.sendMessage(chat, { text: r.answer }, quote);
+    health.ms = Date.now() - started; health.error = '';
 
     const cfg = cfgStore().data;
     if (kind === 'assistant' && r.tags.notify && cfg.assistant.notify && C.allow(notified, key, 1, 10 * 60_000)) {
-        try {
-            const who = C.displayName(r.user) || 'Someone';
-            await sock.sendMessage(ownerJid(), { text: `🔔 *Assistant note*\n\nFrom: *${who}* (+${key})\n${r.tags.notify}\n\n_Open their chat to reply yourself._` });
-        } catch (e) { console.error('[ai:notify]', e?.message); }
+        await tellOwner(sock, C.displayName(r.user) || 'Someone', key, r.tags.notify);
     }
 }
