@@ -9,7 +9,7 @@ const BASE = {
   owner: "",
   codename: "𝐀𝐥-𝐉𝐢𝐧",
   botName: "𝐀𝐥-𝐉𝐢𝐧",
-  version: "2.3.0",
+  version: "2.6.0",
   timezone: "Asia/Karachi",
   memoryTTL: 24 * 60 * 60 * 1000,
   vaultDir: "vault",

@@ -1,4 +1,6 @@
-# Al-Jin vs Other WhatsApp Bots — Honest Comparison
+# Al-Jin vs Other WhatsApp Bots — Feature Comparison
+
+> Looking for a head-to-head with named bots (Levanter, Knight Bot, Atlas-MD) that also covers where they win? See [Al-Jin vs Levanter, Knight Bot and more](./al-jin-vs-levanter-knightbot.md). This page is the feature-by-feature table against a *typical* Baileys bot.
 
 If you're choosing a WhatsApp MD bot in 2026, you've probably seen dozens of 
 Baileys forks that all claim the same features. This page explains, without 
@@ -19,7 +21,7 @@ hype, what makes **Al-Jin** different — and where other bots fall short.
 | **Add sessions from inside WhatsApp** | ✅ Yes (`.addsession`) | ❌ Requires SSH / terminal / web panel |
 | **FullDP / HDDP profile pictures** | ✅ On standard Baileys | ⚠️ Usually needs patched Baileys fork |
 | **YouTube downloader without cookies** | ✅ Works out of the box | ❌ Often requires cookies or Google account |
-| **Baileys version** | ✅ v7.2.4 (latest stable) | ⚠️ Often pinned to v6.x or older forks |
+| **Baileys version** | ✅ v7.2.4 (upstream npm package, pinned) | ⚠️ Often pinned to v6.x or older forks |
 | **Anti-delete + anti-edit + view-once** | ✅ All three | ⚠️ Usually only anti-delete |
 | **Status auto-view + auto-reaction + auto-save** | ✅ All three | ⚠️ Usually only one |
 | **Islamic tools** (Quran, Hadith, prayer times) | ✅ Full suite + AI search | ❌ Rarely present |
@@ -31,7 +33,7 @@ hype, what makes **Al-Jin** different — and where other bots fall short.
 
 ---
 
-## The Four Things Al-Jin Does That Most Bots Can't
+## Four Things Al-Jin Does on Stock Baileys
 
 ### 1. 🔘 Interactive Buttons on Standard Baileys
 
@@ -51,7 +53,7 @@ nicer than typed commands. Users don't need to remember syntax.
 
 ### 2. 🧩 Add a New WhatsApp Session From Inside WhatsApp
 
-This is the biggest quality-of-life win in Al-Jin, and almost no other bot has it.
+This is the biggest quality-of-life win in Al-Jin, and many bots lack it.
 
 **Other bots:** To run a second number, you open SSH, edit config files, 
 restart PM2, or fiddle with a web panel. If you're hosting on a phone via 
@@ -81,8 +83,8 @@ feature for years. The usual path is:
 2. Pin your bot to that fork forever
 3. Pray the fork stays maintained
 
-Al-Jin fetches **FullDP** and **HDDP** on the **standard, unpatched Baileys**
-library. You get HD profile pics without inheriting a fork's bugs, security 
+Al-Jin fetches **FullDP** and **HDDP** on the **standard upstream Baileys**
+package (no fork). You get HD profile pics without inheriting a fork's bugs, security 
 issues, or abandonment.
 
 ---
@@ -209,8 +211,7 @@ probably:
 3. **It should be feature-complete** — not "add anti-delete" plus thirty missing pieces
 4. **It should be maintained** — updated to the latest Baileys
 
-Al-Jin hits all four. The features above aren't marketing bullets — they're
-things that require ongoing protocol work, and most forks don't bother.
+Al-Jin aims at all four. The features above need ongoing protocol work, which is why upstream tracking and a maintained changelog matter.
 
 ---
 
@@ -239,8 +240,7 @@ To be fair:
 
 If any single one of the four "unique" features above matters to you — 
 buttons, in-chat multi-session, HDDP without a fork, or cookie-free 
-YouTube downloads — Al-Jin is likely the only bot on GitHub that gives you
-all of them at once.
+YouTube downloads — Al-Jin gives you all of them at once on stock Baileys. Other bots may offer some of them; check the [named comparison](./al-jin-vs-levanter-knightbot.md).
 
 ---
 

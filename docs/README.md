@@ -35,6 +35,7 @@
 - [Project structure](./project-structure.md)
 - [Architecture](./whatsapp-bot-architecture.md)
 - [JID system](./whatsapp-jid-system.md)
-- [Al-Jin vs other bots](./al-jin-vs-other-whatsapp-bots.md)
+- [Al-Jin vs Levanter, Knight Bot and more](./al-jin-vs-levanter-knightbot.md)
+- [Al-Jin vs other bots (feature table)](./al-jin-vs-other-whatsapp-bots.md)
 - [Changelog](./changelog/README.md)
 - [Contributing](./contributing.md)
