@@ -6,7 +6,7 @@ hype, what makes **Al-Jin** different — and where other bots fall short.
 
 > **Short version:** Al-Jin ships **interactive buttons**, **in-WhatsApp
 > multi-session pairing**, **FullDP / HDDP** profile pictures, and a 
-> **cookie-free YouTube downloader** — all on the **standard Baileys v7.2.1** 
+> **cookie-free YouTube downloader** — all on the **standard Baileys v7.2.4** 
 > library, with **no custom fork required**.
 
 ---
@@ -19,7 +19,7 @@ hype, what makes **Al-Jin** different — and where other bots fall short.
 | **Add sessions from inside WhatsApp** | ✅ Yes (`.addsession`) | ❌ Requires SSH / terminal / web panel |
 | **FullDP / HDDP profile pictures** | ✅ On standard Baileys | ⚠️ Usually needs patched Baileys fork |
 | **YouTube downloader without cookies** | ✅ Works out of the box | ❌ Often requires cookies or Google account |
-| **Baileys version** | ✅ v7.2.1 (latest stable) | ⚠️ Often pinned to v6.x or older forks |
+| **Baileys version** | ✅ v7.2.4 (latest stable) | ⚠️ Often pinned to v6.x or older forks |
 | **Anti-delete + anti-edit + view-once** | ✅ All three | ⚠️ Usually only anti-delete |
 | **Status auto-view + auto-reaction + auto-save** | ✅ All three | ⚠️ Usually only one |
 | **Islamic tools** (Quran, Hadith, prayer times) | ✅ Full suite + AI search | ❌ Rarely present |
@@ -258,7 +258,7 @@ explore the full command set.
 
 **Repository:** [github.com/themalik-g/al-jin-whatsapp-bot](https://github.com/themalik-g/al-jin-whatsapp-bot)
 **License:** MIT © MALIK MEHTAB  
-**Baileys:** v7.2.1
+**Baileys:** v7.2.4
 
 ---
 

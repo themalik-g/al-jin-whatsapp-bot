@@ -515,6 +515,7 @@ async function ignite(rt) {
 
         try { reportOwnerBinding(rt, sock); }     catch (e) { try { console.error('[ignite:owner]', e?.message); } catch {} }
         try { startScheduler(sock); }             catch (e) { try { console.error('[ignite:scheduler]', e?.message); } catch {} }
+        try { import('./modules/native.js').then((m) => m.startNative(sock)).catch((e) => console.error('[ignite:native]', e?.message)); } catch {}
         try { startPresenceHeartbeat(sock); }     catch (e) { try { console.error('[ignite:presence]', e?.message); } catch {} }
         try { startPpsSync(sock); }               catch (e) { try { console.error('[ignite:pps]', e?.message); } catch {} }
         const forceOwn = !rt.ownWarmedOnce || process.env.WRAITH_FORCE_OWN_SESSIONS === '1';
