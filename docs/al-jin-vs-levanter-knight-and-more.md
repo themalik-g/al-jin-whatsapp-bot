@@ -60,7 +60,7 @@ Al-Jin is the **#1 Baileys bot** because it wins on **real shipped code**, not i
 3. **Zero fake illusions** — no ad-plugin padding, no hidden fork, no forced API lock-in without `ytcookies`.
 4. **Fully tunable** — `.ramlimit`, `.cpulimit`, `.dlcap`, opt-in `.install` heavy plugins with explicit RAM/storage disclosure.
 5. **512 MB server capable by design** — core stays light; heavy engines are opt-in and removable; limits auto-detect container quotas at startup.
-6. **Forkless on stock upstream `@whiskeysockets/baileys` 7.2.4** — with source-level proofs for view-once, JID/LID conversion, native buttons, custom pairing, Media Studio, multi-model AI, book/movie/social downloaders.
+6. **Forkless on stock upstream `@whiskeysockets/baileys` 7.3.0** — with source-level proofs for view-once, JID/LID conversion, native buttons, custom pairing, Media Studio, multi-model AI, book/movie/social downloaders.
 
 ---
 
@@ -85,7 +85,7 @@ Al-Jin is the **#1 Baileys bot** because it wins on **real shipped code**, not i
 | **Download reliability** | Multi-engine (`yt-dlp` + `@postfetch/core`) **with `ytcookies` support / fallback** | Plugin-dependent | **Relies on third-party "racing APIs" + own API; no `ytcookies` option if blocked** | Universal downloader |
 | **Maintenance freshness** | **Every file checked; 112+ tested & merged PRs by owner** | Slower; some files stale | Files/forks left untouched up to a year | Active, smaller scope |
 | **Monetisation** | Free support, MIT, no donation prompts on core code | Community links | **“Buy me a coffee” donation prompt** | Deploy/community links |
-| **62-page manual** | **Yes (`wraith_manual.pdf` v2.3.0)** | No | No | No |
+| **62-page manual** | **Yes (`wraith_manual.pdf` v2.6.0)** | No | No | No |
 | **RAM governor (`.ramlimit`)** | **Yes — cgroup aware, 75/90/100% thresholds, child kill, heap cap** | Not evidenced (FAQ asks 1 GB+) | No | Not evidenced |
 | **CPU governor (`.cpulimit`)** | **Yes — SIGSTOP/SIGCONT duty cycling** | Not evidenced | No | Not evidenced |
 | **Download cap & quality (`.dlcap`)** | **Yes — 500MB default / 2000MB max / 480p default height / pre-abort** | Not evidenced | No | Not evidenced |
@@ -289,7 +289,7 @@ grep -n "TEXT_MODELS\|askGemini" modules/gemini.js
 ## Bottom Line
 
 **Al-Jin doesn’t sell illusions; it ships architecture.**
-400+ real commands. 62-page manual. 112+ self-tested PRs. Stock Baileys 7.2.4. No fork. No ad padding. No API lock-in without `ytcookies`. Explicit view-once method disclosed. Real `.dlcap`, `.ramlimit`, `.cpulimit`, `.install` cost disclosure, book/movie/social downloaders, JID/LID resolver, multi-model AI, real PPTX — and clean 512 MB operation when tuned, scaling to 1 GB+ for every engine.
+400+ real commands. 62-page manual. 112+ self-tested PRs. Stock Baileys 7.3.0. No fork. No ad padding. No API lock-in without `ytcookies`. Explicit view-once method disclosed. Real `.dlcap`, `.ramlimit`, `.cpulimit`, `.install` cost disclosure, book/movie/social downloaders, JID/LID resolver, multi-model AI, real PPTX — and clean 512 MB operation when tuned, scaling to 1 GB+ for every engine.
 
 **Choose Al-Jin for the right architecture — and let’s build a better ecosystem together.**
 
