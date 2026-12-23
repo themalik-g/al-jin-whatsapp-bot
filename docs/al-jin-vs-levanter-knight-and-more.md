@@ -92,7 +92,7 @@ Al-Jin is the **#1 Baileys bot** because it wins on **real shipped code**, not i
 | **Autoheal / container quota** | **Yes — cgroup v1/v2 boot detection + 45s soft heal** | No | No | No |
 | **Heavy features (PPT/Movies)** | **Optional `.install ppt` / `.install movie`** with RAM/disk disclosure | N/A | No | Baked/plugin store |
 | **512 MB server support** | **Yes — core light; install heavy plugins only when needed** | Not recommended (1 GB+) | Yes (minimal scope) | Unclear/risky |
-| **Forkless view-once (7.2.x)** | **Yes — `Browsers.android` companion identity; exact method disclosed** | Only via fork | No | Not evidenced |
+| **Forkless view-once (7.3.0)** | **Yes — `Browsers.android` companion identity; exact method disclosed** | Only via fork | No | Not evidenced |
 | **Forkless native buttons** | **Yes — `.replymode text\|poll\|list\|buttons`** | Needs fork | No | Not evidenced |
 | **Custom pairing codes** | **Yes — 8-char readable codes (e.g. `ALMEHTAB`)** | QR/session ID | QR + `--pairing-code` flag | QR + session ID |
 | **Multi-session** | **Yes — `.addsession`, `.setsession`, `.delsession`** | Yes | Not verified | Not verified |
@@ -116,7 +116,7 @@ Many bots either:
 1. **The Problem:** WhatsApp sends view-once media as **empty stubs** to web/browser companion devices.
 2. **The Fix:** Al-Jin registers as an **Android companion identity (`Browsers.android`)**, so WhatsApp treats the session as a phone-class device and delivers the real media payload.
 3. **The Implementation:** A small, reversible, SHA-256 verified local patch in `scripts/apply-baileys-patch.js` (no-op on 7.2.x where upstream changed, with `--revert` support), plus `.peek`, `.peek auto on`, and `.peek dest owner|same|both` commands.
-4. **Why This Matters:** Hiding the method inside a fork means trusting an opaque dependency. **Disclosing the exact method on stock Baileys 7.2.4 is transparency — and transparency is proof of developer honesty.**
+4. **Why This Matters:** Hiding the method inside a fork means trusting an opaque dependency. **Disclosing the exact method on stock Baileys 7.3.0 is transparency — and transparency is proof of developer honesty.**
 
 ---
 
