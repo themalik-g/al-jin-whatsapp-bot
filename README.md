@@ -543,10 +543,6 @@ More answers: [FAQ](docs/faq.md) · [Troubleshooting](docs/whatsapp-bot-troubles
 
 <div align="center"><img src="assets/divider.svg" width="100%" alt=""/></div>
 
-<a name="thanks-qadeer-bhai"></a>
-## 🙏 Thanks to Qadeer Bhai
-
-Big thanks to **Qadeer Bhai** (Stable Bails, `@qadeer-xtech/stablebail`): his working view-once setup was the reference that helped fix view-once in Al-Jin.
 
 ## License and contributing
 
