@@ -167,37 +167,53 @@ function findQuotedOrOwnSticker(msg) {
 const sizeOf = (p) => { try { return fs.statSync(p).size; } catch { return 0; } };
 
 // ── .sticker ─────────────────────────────────────────────────────────────
-// WhatsApp sticker canvas: 512x512, transparent padding (or `crop` to fill the square).
-function stickerFilter(crop) {
+// WhatsApp sticker canvas: square WebP; `size` defaults to 512×512 (the standard).
+function stickerFilter(crop, size = 512) {
   return crop
-    ? 'scale=512:512:force_original_aspect_ratio=increase,crop=512:512,format=rgba'
-    : 'scale=512:512:force_original_aspect_ratio=decrease,format=rgba,pad=512:512:(ow-iw)/2:(oh-ih)/2:color=0x00000000';
+    ? `scale=${size}:${size}:force_original_aspect_ratio=increase,crop=${size}:${size},format=rgba`
+    : `scale=${size}:${size}:force_original_aspect_ratio=decrease,format=rgba,pad=${size}:${size}:(ow-iw)/2:(oh-ih)/2:color=0x00000000`;
 }
 
 const STATIC_TRIES = [80, 60, 40, 25];
 
-// Try FULL input duration first (up to 30s), reducing quality/fps until the WebP fits under
-// ANIMATED_LIMIT. Only fall back to shorter durations if even the lowest-quality full-length
-// encode is too big. This is what lets sound stickers be longer than the old 5s ceiling.
+// Try FULL input duration (up to 30s) first at descending quality; if 512×512 still exceeds
+// ANIMATED_LIMIT, drop the canvas size (384 → 320 → 256) so long clips fit; if even 256×256 is
+// too big, fall back to lower fps at 512×512 (crisp image, slideshow motion) and finally to
+// shorter durations. This is what lifts the sticker past the old 5-second ceiling.
 const ANIMATED_TRIES = [
-  { fps: 12, quality: 50, seconds: 30 },
-  { fps: 10, quality: 35, seconds: 30 },
-  { fps: 8,  quality: 20, seconds: 30 },
-  { fps: 6,  quality: 15, seconds: 30 },
-  { fps: 6,  quality: 10, seconds: 30 },
-  { fps: 8,  quality: 20, seconds: 15 },
-  { fps: 8,  quality: 15, seconds: 10 },
-  { fps: 8,  quality: 15, seconds: 5 },
+  // ── 512×512, full length, quality/fps descent ──
+  { fps: 12, quality: 50, seconds: 30, size: 512 },
+  { fps: 10, quality: 35, seconds: 30, size: 512 },
+  { fps: 8,  quality: 25, seconds: 30, size: 512 },
+  { fps: 6,  quality: 15, seconds: 30, size: 512 },
+  { fps: 5,  quality: 12, seconds: 30, size: 512 },
+  // ── 384×384, full length ──
+  { fps: 8,  quality: 25, seconds: 30, size: 384 },
+  { fps: 6,  quality: 15, seconds: 30, size: 384 },
+  // ── 320×320, full length ──
+  { fps: 6,  quality: 20, seconds: 30, size: 320 },
+  { fps: 5,  quality: 15, seconds: 30, size: 320 },
+  // ── 256×256, full length (pixelated but motion preserved) ──
+  { fps: 6,  quality: 20, seconds: 30, size: 256 },
+  { fps: 5,  quality: 15, seconds: 30, size: 256 },
+  { fps: 4,  quality: 12, seconds: 30, size: 256 },
+  // ── 512×512, very low fps (crisp image, slideshow) ──
+  { fps: 4,  quality: 25, seconds: 30, size: 512 },
+  { fps: 3,  quality: 25, seconds: 30, size: 512 },
+  { fps: 2,  quality: 25, seconds: 30, size: 512 },
+  // ── Last resorts — shorter durations ──
+  { fps: 8,  quality: 20, seconds: 15, size: 512 },
+  { fps: 8,  quality: 15, seconds: 10, size: 512 },
+  { fps: 8,  quality: 15, seconds: 5,  size: 512 },
 ];
 
 /**
- * Returns the ACTUAL encoded duration (seconds) when animated, or null for static.
- * `duration` (input length, seconds, may be null) lets us report the real sticker length
- * instead of the cap, so the audio `seconds` field matches the visual clip.
+ * Returns { seconds, width, height } for animated stickers (seconds = the REAL encoded length, not
+ * the tier cap — so an 18.8s input returns 19s, not 30s), or null for static stickers.
  */
 async function encodeSticker(inputPath, outputPath, { animated, crop, duration = null }) {
-  const vf = stickerFilter(crop);
   if (!animated) {
+    const vf = stickerFilter(crop, 512);
     for (const q of STATIC_TRIES) {
       await runFfmpeg(['-y', '-v', 'error', '-i', inputPath, '-vf', vf,
         '-c:v', 'libwebp', '-quality', String(q), '-frames:v', '1', '-an', outputPath]);
@@ -206,12 +222,15 @@ async function encodeSticker(inputPath, outputPath, { animated, crop, duration =
     throw fail('static sticker still too large', 'the result is too large for a sticker');
   }
   for (const t of ANIMATED_TRIES) {
+    const size = t.size || 512;
+    const vf = stickerFilter(crop, size);
     await runFfmpeg(['-y', '-v', 'error', '-t', String(t.seconds), '-i', inputPath,
       '-vf', `fps=${t.fps},${vf}`,
-      '-c:v', 'libwebp', '-loop', '0', '-preset', 'default', '-compression_level', '4',
-      '-quality', String(t.quality), '-an', outputPath], 90000);
+      '-c:v', 'libwebp', '-loop', '0', '-preset', 'default', '-compression_level', '6',
+      '-quality', String(t.quality), '-an', outputPath], 120000);
     if (sizeOf(outputPath) <= ANIMATED_LIMIT) {
-      return duration ? Math.min(t.seconds, Math.ceil(duration)) : t.seconds;
+      const seconds = duration ? Math.min(t.seconds, Math.ceil(duration)) : t.seconds;
+      return { seconds, width: size, height: size };
     }
   }
   throw fail('animated sticker still too large', 'the animation is too large for a sticker — try a shorter clip');
@@ -313,15 +332,20 @@ export async function stickerCommand(sock, chat, msg, args = []) {
 
       await downloadToFile(media.node, media.kind, inputPath);
 
-      // Sound first: a sound sticker must fill the whole 512×512 square (padded ones show small, with borders).
+      // Sound first: a sound sticker must fill the square (padded ones show small, with borders).
       let info = { audio: false, duration: null };
       if (media.animated && !mute) info = await probeMedia(inputPath);
       const withAudio = info.audio;
       console.log('[sticker] audio track:', withAudio ? `yes (${info.duration ? info.duration.toFixed(1) + 's' : 'length unknown'})` : 'no');
       const crop = userCrop || (withAudio && !fit && !split);
 
-      // Pass input duration so encodeSticker can report the REAL encoded length (not the cap).
-      const seconds = await encodeSticker(inputPath, outputPath, { animated: media.animated, crop, duration: info.duration });
+      // encodeSticker now returns { seconds, width, height } (or null for static)
+      const enc = await encodeSticker(inputPath, outputPath, { animated: media.animated, crop, duration: info.duration });
+      const seconds = enc?.seconds ?? null;
+      const width = enc?.width ?? 512;
+      const height = enc?.height ?? 512;
+      if (enc) console.log(`[sticker] encoded at ${width}×${height}, ${seconds}s`);
+
       const sendPlain = () => sock.sendMessage(chat, {
         sticker: { url: outputPath },
         ...(media.animated ? { isAnimated: true } : {}),
@@ -340,7 +364,7 @@ export async function stickerCommand(sock, chat, msg, args = []) {
         try {
           await extractOpus(inputPath, opusPath, audioSeconds);
           let thumbnail; try { thumbnail = await makeThumb(inputPath, thumbPath); } catch (e) { console.error('[sticker:thumb]', e?.message || e); }
-          await sendSoundSticker(sock, chat, { stickerPath: outputPath, audioPath: opusPath, seconds: audioSeconds, isAnimated: true, thumbnail });
+          await sendSoundSticker(sock, chat, { stickerPath: outputPath, audioPath: opusPath, seconds: audioSeconds, isAnimated: true, thumbnail, width, height });
           console.log('[sticker] sound sticker sent');
           return;
         } catch (e) {
@@ -356,58 +380,4 @@ export async function stickerCommand(sock, chat, msg, args = []) {
       try {
         await extractAudio(inputPath, audioPath, audioSeconds);
         if (sizeOf(audioPath) <= 0) throw fail('empty audio file', 'no sound could be extracted');
-        await sock.sendMessage(chat, { audio: { url: audioPath }, mimetype: 'audio/mp4', ptt: false, ...(audioSeconds ? { seconds: audioSeconds } : {}) }, { quoted: msg });
-      } catch (e) {
-        console.error('[sticker:audio]', e?.userMessage || e?.message || e);
-        await reply(`⚠️ The sticker was sent, but its sound could not be attached: ${e?.userMessage || 'audio conversion failed'}.`);
-      }
-    });
-  } catch (e) {
-    console.error('[sticker]', e?.message || e);
-    await reply(`⚠️ Sticker creation failed: ${e?.userMessage || 'the media could not be converted'}.`);
-  } finally {
-    for (const f of files) cleanFile(f);
-  }
-}
-
-// ── .toimg / .tovid ──────────────────────────────────────────────────────
-async function convertSticker(sock, chat, msg, args, wantVideo) {
-  const reply = (text) => sock.sendMessage(chat, { text }, { quoted: msg }).catch(() => {});
-  const files = [];
-  const cmd = wantVideo ? 'tovid' : 'toimg';
-  try {
-    const node = findQuotedOrOwnSticker(msg);
-    if (!node) {
-      return await reply(`🖼️ *${cmd}*\n\nReply to a sticker with \`.${cmd}\`.${wantVideo ? '\nAnimated stickers become a video; add `black` for a black background (default white).' : '\nAnimated stickers give their first frame — use `.tovid` for the full video.'}`);
-    }
-    if (Number(node.fileLength || 0) > MAX_INPUT_BYTES) {
-      return await reply('⚠️ That sticker is too large to convert.');
-    }
-    const background = args.some((a) => /^black$/i.test(a)) ? 'black' : 'white';
-
-    await queue.add(async () => {
-      const webp = await downloadToBuffer(node, 'sticker');
-      const id = uid();
-      const outputPath = path.join(getTmpDir(), `stk_out_${id}.${wantVideo ? 'mp4' : 'jpg'}`);
-      files.push(outputPath);
-
-      try { inspectWebp(webp); } catch (e) { throw fail(e.message, 'this is not a valid WebP sticker'); }
-
-      if (wantVideo) {
-        await webpToMp4(webp, outputPath, ffmpegPath, { background });
-        await sock.sendMessage(chat, { video: { url: outputPath }, mimetype: 'video/mp4', caption: BRAND }, { quoted: msg });
-      } else {
-        await webpToJpg(webp, outputPath, ffmpegPath, { background });
-        await sock.sendMessage(chat, { image: { url: outputPath }, caption: BRAND }, { quoted: msg });
-      }
-    });
-  } catch (e) {
-    console.error(`[${cmd}]`, e?.message || e);
-    await reply(`⚠️ Conversion failed: ${e?.userMessage || 'the sticker could not be converted'}.`);
-  } finally {
-    for (const f of files) cleanFile(f);
-  }
-}
-
-export const toimgCommand = (sock, chat, msg, args = []) => convertSticker(sock, chat, msg, args, false);
-export const tovidCommand = (sock, chat, msg, args = []) => convertSticker(sock, chat, msg, args, true);
+        await sock.sendMessage(chat, { audio: { url: audioPath }, mimetype: 'audio/mp4', ptt: false, ...(au
