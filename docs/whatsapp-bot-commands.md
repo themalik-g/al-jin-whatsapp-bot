@@ -58,6 +58,7 @@ All commands use the configurable prefix (default: `.`). In **private mode**, co
 .schedule <target> dd,mm,yy hour minute am/pm    (reply to a message)
 .schedule open dd,mm,yy hour minute am/pm        (schedule group opening)
 .schedule close dd,mm,yy hour minute am/pm       (schedule group closing)
+.schedule native status|test|on|off|unit ms|s     (WhatsApp-native scheduling, Baileys 7.2.4+)
 ```
 
 **Target formats:**
@@ -365,10 +366,11 @@ Speech-to-text tries Groq, Gemini, Deepgram and OpenAI in turn; keys are optiona
 
 | Command | Description |
 |---|---|
-| `.sticker` / `.s` | Image, video or GIF → sticker (static or animated). A video with sound becomes a sound sticker (or sticker + audio); `crop` fills the square, `split` sends two messages, `mute` skips the audio |
+| `.sticker` / `.s` | Image, video or GIF → sticker (static or animated). A video with sound becomes a sound sticker (or sticker + audio); `crop` fills the square, `split` sends two messages, `mute` skips the audio. Reply to an **album** → one sticker pack (`.sticker My Pack \| Author`, `single` = one sticker) |
 | `.toimg` / `.tovid` | Sticker → image / video |
 | `.catalog [number]` / `.collections [number]` | Business products and collections |
 | `.community list\|create\|link\|unlink\|groups\|leave` | Manage communities (owner) |
+| `.username` (`.uname`) | Owner: check/set your WhatsApp username, show/change key, `find <name>`, `of @user`, `list`, `methods` |
 | `.take` (`.steal`) | Re-pack a sticker with your pack name and author |
 | `.stickercrop` (`.scrop`) / `.circle` | Square-crop or circle-crop a sticker |
 | `.attp <text>` | Animated text sticker |

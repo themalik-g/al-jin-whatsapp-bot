@@ -2,16 +2,18 @@
 
 <div align="center">
 
-<img src="assets/genie.svg" width="100%" alt="Al-Jin WhatsApp Bot: free, open-source, self-hosted WhatsApp Multi-Device bot on original Baileys v7 with nearly 400 commands"/>
+<img src="assets/genie.svg" width="100%" alt="Al-Jin WhatsApp Bot: free, open-source, self-hosted WhatsApp Multi-Device bot on original Baileys v7.3.0 with nearly 400 commands"/>
 
-# Al-Jin: Free Open-Source WhatsApp Bot (Baileys v7, Pairing Code, Native Buttons)
+# Al-Jin: Free Open-Source WhatsApp Bot (Baileys 7.3.0, Pairing Code, Native Buttons)
 
 <p align="center">
   <a href="https://aljin.freesrv.com/"><img src="assets/get-session-id.svg" alt="Get pairing code" width="520"></a>
 </p>
 
 
-**Working view-once on Baileys v7.2.4 · nearly 400 commands · deploys with a single file**
+**Working view-once on Baileys v7.3.0 · nearly 400 commands · deploys with a single file**
+
+> **Exact library version:** `@whiskeysockets/baileys` **7.3.0** (original upstream, pinned in `package.json`, no fork) · Al-Jin **v2.6.0** · Node.js 22.13+
 
 Anti-delete · anti-edit detection · view-once auto-send to DM · custom pairing code · native buttons · YouTube, movie, series and book downloaders · scheduling · group management · multi-session · one-command KataBump deploy · Quran and Islamic search
 
@@ -21,10 +23,10 @@ Anti-delete · anti-edit detection · view-once auto-send to DM · custom pairin
 [![Documentation](https://img.shields.io/badge/Browse-Documentation-a78bfa?style=for-the-badge&logo=gitbook&logoColor=white&labelColor=1b2140)](docs/README.md)
 [![Light version](https://img.shields.io/badge/Low_RAM-Al--Jin_Lite-00f0ff?style=for-the-badge&logo=github&logoColor=white&labelColor=1b2140)](https://github.com/themalik-g/al-jin-lite)
 
-[![Version](https://img.shields.io/badge/version-2.6.0-00f0ff?style=flat-square&labelColor=1b2140)](https://github.com/themalik-g/al-jin-whatsapp-bot/releases)
+[![Version](https://img.shields.io/badge/version-2.5.0-00f0ff?style=flat-square&labelColor=1b2140)](https://github.com/themalik-g/al-jin-whatsapp-bot/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-00ff88?style=flat-square&labelColor=1b2140)](LICENSE)
 [![Node.js](https://img.shields.io/badge/node-22.13%2B-3c873a?style=flat-square&logo=nodedotjs&logoColor=white&labelColor=1b2140)](https://nodejs.org)
-[![Baileys](https://img.shields.io/badge/Baileys-7.2.4-25d366?style=flat-square&logo=whatsapp&logoColor=white&labelColor=1b2140)](https://github.com/WhiskeySockets/Baileys)
+[![Baileys](https://img.shields.io/badge/Baileys-7.3.0-25d366?style=flat-square&logo=whatsapp&logoColor=white&labelColor=1b2140)](https://github.com/WhiskeySockets/Baileys)
 [![Stars](https://img.shields.io/github/stars/themalik-g/al-jin-whatsapp-bot?style=flat-square&logo=github&labelColor=1b2140&color=ffd700)](https://github.com/themalik-g/al-jin-whatsapp-bot/stargazers)
 [![Forks](https://img.shields.io/github/forks/themalik-g/al-jin-whatsapp-bot?style=flat-square&logo=github&labelColor=1b2140&color=00f0ff)](https://github.com/themalik-g/al-jin-whatsapp-bot/network/members)
 [![Issues](https://img.shields.io/github/issues/themalik-g/al-jin-whatsapp-bot?style=flat-square&labelColor=1b2140&color=ff6b6b)](https://github.com/themalik-g/al-jin-whatsapp-bot/issues)
@@ -76,7 +78,7 @@ Free support, always. Not "free tier". Not "premium support plan". Free. Message
 
 ## Overview
 
-**Al-Jin** is a free, open-source **WhatsApp bot** for Node.js 22.13+, built on the **original [Baileys](https://github.com/WhiskeySockets/Baileys) `v7.2.4`**, with no custom fork. It links to your account through **Linked Devices** with an 8-character pairing code (no QR scan) and runs on your own VPS, PC, phone or hosting panel. It ships with nearly 400 commands: media downloaders, message recovery, scheduling, group moderation, free AI chat, stickers, movies, books and Islamic tools.
+**Al-Jin** is a free, open-source **WhatsApp bot** for Node.js 22.13+, built on the **original [Baileys](https://github.com/WhiskeySockets/Baileys) `v7.3.0`**, with no custom fork. It links to your account through **Linked Devices** with an 8-character pairing code (no QR scan) and runs on your own VPS, PC, phone or hosting panel. It ships with nearly 400 commands: media downloaders, message recovery, scheduling, group moderation, free AI chat, stickers, movies, books and Islamic tools.
 
 Its main strength is how easy it is to deploy: **one file, one command, one pairing code**, on every platform.
 
@@ -87,17 +89,20 @@ Its main strength is how easy it is to deploy: **one file, one command, one pair
 
 ## Built-in features (no custom fork needed)
 
-Many WhatsApp bots need a custom Baileys fork or extra plugins for the good parts. **Al-Jin ships them all built in, on the original upstream Baileys `v7.2.4`**, so you keep upstream security and protocol fixes:
+Many WhatsApp bots need a custom Baileys fork or extra plugins for the good parts. **Al-Jin ships them all built in, on the original upstream Baileys `v7.3.0`**, so you keep upstream security and protocol fixes:
 
 - 🔑 **Custom pairing code**: readable 8-character codes such as `ALMEHTAB` instead of random ones, with automatic fallback.
 - 🔘 **Native buttons**: real WhatsApp interactive buttons, lists, copy and URL buttons, with no button fork. Plain text is the default because it shows on every client; switch with `.replymode text|poll|list|buttons`.
-- 👁️ **View-once auto-send to DM**: `.peek auto on` forwards every view-once photo and video to your DM (or the same chat). Works on Baileys 7.2.4.
+- 👁️ **View-once auto-send to DM**: `.peek auto on` forwards every view-once photo and video to your DM (or the same chat). Works on Baileys 7.3.0.
 - ✏️ **Anti-edit detection**: see the original text of edited messages, together with anti-delete for text, images, video, documents and voice notes.
 - 🚀 **One-command KataBump deploy** (open to everyone, or try it at [wa.me/insaf.pk](https://wa.me/insaf.pk)): `.kb <api>,<server id>,<number>` wipes a server, installs Al-Jin Lite, sets your number and sends you the pairing code, editing a single progress message at every step.
 - 🔀 **Multi-session**: several WhatsApp numbers from one install (`.addsession`, `.setsession`).
 - 🌐 **135 reply languages**: `.lang urdu`, `.lang hindi`, `.lang arabic` and more. Replies, menus and polls are translated and cached, and commands can be typed in the chosen language.
 - 🎞️ **Sound stickers**: `.sticker` on a video with sound makes a sticker that plays audio, with sticker plus audio as the fallback.
 - 🛍️ **Business catalog and communities**: `.catalog`, `.collections`, `.community`.
+- 📅 **Native scheduled messages** (Baileys 7.2.4+): `.schedule native on` lets WhatsApp itself hold your scheduled text and media ([details](docs/baileys-7-features.md)).
+- 📦 **Sticker packs from albums**: reply `.sticker` to an album and receive one real sticker pack (up to 60).
+- 🏷️ **Username manager**: `.username` to check, set and look up WhatsApp usernames and your username key.
 
 <details>
 <summary><b>See the full list of what makes Al-Jin different</b></summary>
@@ -121,7 +126,7 @@ Many WhatsApp bots need a custom Baileys fork or extra plugins for the good part
 | **🔀 Flawless multi-session** | Run several WhatsApp numbers from one install. |
 | **💬 Four reply modes** | Selection prompts as text (default, shows on every client), poll, list menu or buttons: `.replymode text\|poll\|list\|buttons`. |
 | **🌐 135 languages** | The bot answers in your language: `.lang <name>`, `.lang list`, `.lang reset`. Commands can be typed in that language too. |
-| **🔒 Original Baileys v7.2.4** | No custom fork, so you stay on the upstream security and protocol fixes. |
+| **🔒 Original Baileys v7.3.0** | No custom fork, so you stay on the upstream security and protocol fixes. |
 | **📖 Built-in manual** | Guide and details of every feature through a WhatsApp list: send `.menu`, or `.usermanual` for the PDF. |
 | **🆓 Fully open source** | MIT licence. No paid tiers, no subscriptions. |
 
@@ -139,7 +144,7 @@ Every method ends the same way: the bot prints an **8-character pairing code**, 
 Link once on the Al-Jin session site (QR or pairing code), get a short `Aljin…` Session ID (for example `Aljink7x2mq4p9a`), and any host can start the bot with it. No pairing code is asked again.
 
 <p align="center">
-  <a href="https://aljin.freesrv.com/"><img src="assets/get-session-id.svg" alt="Get pairing code" width="520"></a>
+  <a href="https://YOUR-PAIRING-SITE-URL"><img src="assets/get-session-id.svg" alt="Get pairing code" width="520"></a>
 </p>
 
 Set `SESSION_ID` (and `SESSION_API`) as a panel variable, in `.env`, at the top of `index.js`, or with `node index.js --session-id=Aljin...`. The launchers you download from the session site already contain both. Guide: [Session ID](docs/session-id.md).
@@ -303,6 +308,8 @@ Stuck while deploying? Message the developer on WhatsApp. Support is free and ne
 
 <div align="center"><img src="assets/divider.svg" width="100%" alt=""/></div>
 
+<div align="center"><img src="assets/divider.svg" width="100%" alt=""/></div>
+
 ## Features at a glance
 
 <details>
@@ -344,15 +351,13 @@ Everything beyond this page lives in [`docs/`](docs/README.md).
 | 🎮 Using the bot | [Features](docs/features.md) · [Commands](docs/whatsapp-bot-commands.md) · [Categories](docs/command-categories.md) · [Stealth](docs/stealth.md) · [Settings and keys](docs/settings-and-keys.md) · [Configuration](docs/whatsapp-bot-configuration.md) |
 | 🎬 Dedicated engines | [Movies and series](docs/whatsapp-movie-series-downloader.md) · [Books](docs/book-downloader.md) · [Islamic tools](docs/islamic-tools.md) · [Subtitles](docs/subtitles.md) · [PowerPoint](docs/presentations.md) |
 | 🔧 Help | [Troubleshooting](docs/whatsapp-bot-troubleshooting.md) · [FAQ](docs/faq.md) · [Support](docs/support.md) |
-| 🏗️ Reference | [Project structure](docs/project-structure.md) · [Architecture](docs/whatsapp-bot-architecture.md) · [JID system](docs/whatsapp-jid-system.md) · [Changelog](docs/changelog/README.md) · [Al-Jin vs Levanter, Knight Bot and more](docs/al-jin-vs-levanter-knightbot.md) · [Al-Jin vs other bots](docs/al-jin-vs-other-whatsapp-bots.md) |
+| 🏗️ Reference | [Project structure](docs/project-structure.md) · [Architecture](docs/whatsapp-bot-architecture.md) · [JID system](docs/whatsapp-jid-system.md) · [Changelog](docs/changelog/README.md) · [Al-Jin vs other bots](docs/al-jin-vs-other-whatsapp-bots.md) · [Al-Jin vs Levanter & Knight](docs/al-jin-vs-levanter-knight-and-more.md) · [Baileys 7.2.4+ features](docs/baileys-7-features.md) |
 | 🤝 Project | [Contributing](docs/contributing.md) · [MIT License](LICENSE) |
 
 </details>
 <div align="center"><img src="assets/divider.svg" width="100%" alt=""/></div>
 
 ## Why choose Al-Jin
-
-Al-Jin is, in our assessment, almost the best open-source bot for people who want **stock Baileys, active maintenance and free support in one package**. The honest comparison, including where Levanter, Knight Bot and others are the better pick, is in [docs/al-jin-vs-levanter-knightbot.md](docs/al-jin-vs-levanter-knightbot.md).
 
 <details>
 <summary><b>Compare Al-Jin with cloud bots and other self-hosted bots</b></summary>
@@ -364,7 +369,7 @@ Al-Jin is, in our assessment, almost the best open-source bot for people who wan
 | Price | Free | Monthly fee | Free |
 | Data location | Your device | Provider's cloud | Your device |
 | Deployment | One file, one command | Sign-up and dashboard | Usually manual |
-| Baileys | Original upstream v7.2.4 from npm, no fork | n/a | Often a custom fork |
+| Baileys | Original v7.3.0, unmodified | n/a | Often a custom fork |
 | View-once on stock Baileys | One of the rare few | Rare even on forks | Fork required |
 | Anti-delete / anti-edit | Built in | Often paid | Varies |
 | View-once saver | Built in | Rare | Varies |
@@ -372,7 +377,7 @@ Al-Jin is, in our assessment, almost the best open-source bot for people who wan
 | Free AI chat | Built in | Limited | Varies |
 | Update speed | Same-day, every Baileys release | Depends on vendor | Varies |
 
-Head-to-head with Levanter, Knight Bot and others, including where they win: [Al-Jin vs Levanter, Knight Bot and more](docs/al-jin-vs-levanter-knightbot.md). Feature-by-feature table: [Al-Jin vs other WhatsApp bots](docs/al-jin-vs-other-whatsapp-bots.md).
+Detailed comparison: [Al-Jin vs Levanter, Knight Bot and more](docs/al-jin-vs-levanter-knight-and-more.md) · [Al-Jin vs other WhatsApp bots](docs/al-jin-vs-other-whatsapp-bots.md).
 
 </details>
 <div align="center"><img src="assets/divider.svg" width="100%" alt=""/></div>
@@ -552,7 +557,7 @@ Released under the [MIT License](LICENSE). Copyright (c) 2026 MALIK. Contributio
 
 <br/>
 
-WhatsApp bot, WhatsApp bot Node.js, WhatsApp multi-device bot, Baileys v7 bot, open source WhatsApp bot, self-hosted WhatsApp bot, WhatsApp bot pairing code, WhatsApp anti-delete bot, WhatsApp view once stock baileys, stock baileys view once working, WhatsApp view once saver, WhatsApp status saver, WhatsApp YouTube downloader bot, WhatsApp movie downloader bot, WhatsApp book downloader, WhatsApp group management bot, WhatsApp message scheduler, WhatsApp Quran bot, WhatsApp bot VPS deploy, Termux WhatsApp bot, Pterodactyl WhatsApp bot, KataBump WhatsApp bot, free WhatsApp bot hosting, WhatsApp bot custom pairing code, WhatsApp bot native buttons, WhatsApp anti-edit bot, WhatsApp view once to DM, Baileys without fork, WhatsApp bot with buttons, Al-Jin MD.
+WhatsApp bot, WhatsApp bot Node.js, WhatsApp multi-device bot, Baileys 7.3.0 bot, @whiskeysockets/baileys 7.3.0, open source WhatsApp bot, self-hosted WhatsApp bot, WhatsApp bot pairing code, WhatsApp anti-delete bot, WhatsApp view once stock baileys, stock baileys view once working, WhatsApp view once saver, WhatsApp status saver, WhatsApp YouTube downloader bot, WhatsApp movie downloader bot, WhatsApp book downloader, WhatsApp group management bot, WhatsApp message scheduler, WhatsApp Quran bot, WhatsApp bot VPS deploy, Termux WhatsApp bot, Pterodactyl WhatsApp bot, KataBump WhatsApp bot, free WhatsApp bot hosting, WhatsApp bot custom pairing code, WhatsApp bot native buttons, WhatsApp anti-edit bot, WhatsApp view once to DM, Baileys without fork, WhatsApp bot with buttons, Al-Jin MD.
 
 </details>
 

@@ -5,6 +5,7 @@
 //  · .schedule list / .schedule cancel
 //  · dates interpreted in CONFIG.timezone
 //  · ★ NEW: schedule MEDIA — reply to image/video/doc/audio
+//  · ★ Baileys 7.2.4+: optional WhatsApp-native scheduling (.schedule native …); falls back to the built-in timer
 // ─────────────────────────────────────────────
 import fs from 'fs';
 import path from 'path';
@@ -15,6 +16,7 @@ import { readJson, writeJsonAtomic } from '../core/state-io.js';
 import { resolveTargetUniversal } from '../core/jid-resolver.js';
 import { CONFIG } from '../config.js';
 import { sessionLocal } from '../core/context.js';
+import { nativeAvailable, nativeEnabled, getMode, setMode, sendScheduled, cancelScheduled } from '../lib/native-schedule.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const STATE = path.join(here, '..', 'state', 'schedule.json');
@@ -60,7 +62,7 @@ function zonedTimeToUtc({ year, month, day, h24, minute }, timeZone) {
 }
 
 // ── Scan-based date/time parser ─────────────────────────────────────────────
-export function parseDateTime(tokens) {
+function parseDateTime(tokens) {
   if (tokens.length < 4) {
     return { ok: false, error: 'Missing date/time. Need: `dd,mm,yy hour minute am/pm`' };
   }
@@ -167,13 +169,52 @@ export async function scheduleCommand(sock, chat, msg, args) {
         day: '2-digit', month: 'short', year: 'numeric',
         hour: '2-digit', minute: '2-digit'
       });
-      lines.push(`• \`${e.id}\``);
+      lines.push(`• \`${e.id}\`${e.native ? ' · native' : ''}`);
       lines.push(`  to · ${String(e.targetJid).split('@')[0]}`);
       lines.push(`  at · ${when}`);
       // ★ media entries display differently
       lines.push(`  msg · ${e.media ? `[media: ${e.media.kind} — ${e.media.fileName}]` : `${String(e.message).slice(0, 60)}${String(e.message).length > 60 ? '…' : ''}`}`);
     }
     return sock.sendMessage(chat, { text: lines.join('\n') }, { quoted: msg });
+  }
+
+  if (a0 === 'native') {
+    const sub = (args[1] || 'status').toLowerCase();
+    const say = (text) => sock.sendMessage(chat, { text }, { quoted: msg });
+    const mode = getMode();
+    if (sub === 'status') {
+      return say(
+        `⏱️ *native scheduling*\n\n` +
+        `*Baileys support ·* ${nativeAvailable(sock) ? 'yes (7.2.4+)' : 'no — update Baileys'}\n` +
+        `*switched ·* ${mode.native ? 'ON' : 'off (built-in timer is used)'}\n` +
+        `*time unit ·* ${mode.unit}\n\n` +
+        `1) _.schedule native test_ — queues a test message to this chat\n` +
+        `2) if it only appears at the stated time → _.schedule native on_\n` +
+        `   if it appears at once → try _.schedule native unit s_ and test again, else keep it off`
+      );
+    }
+    if (sub === 'on') {
+      if (!nativeAvailable(sock)) return say('❌ This Baileys build has no built-in scheduler. Update to 7.2.4+ first.');
+      setMode({ native: true });
+      return say('✅ Native scheduling ON. New text/media schedules use WhatsApp itself; if a native call fails the built-in timer takes over.');
+    }
+    if (sub === 'off') { setMode({ native: false }); return say('✅ Native scheduling OFF — the built-in timer is used.'); }
+    if (sub === 'unit') {
+      const u = (args[2] || '').toLowerCase();
+      if (u !== 'ms' && u !== 's') return say('❌ Usage: `.schedule native unit ms` or `.schedule native unit s`');
+      setMode({ unit: u });
+      return say(`✅ Time unit set to *${u}*. Run _.schedule native test_ again.`);
+    }
+    if (sub === 'test') {
+      if (!nativeAvailable(sock)) return say('❌ This Baileys build has no built-in scheduler. Update to 7.2.4+ first.');
+      const when = Date.now() + 90_000;
+      const at = new Date(when).toLocaleTimeString('en-GB', { timeZone: CONFIG.timezone || 'Asia/Karachi', hour12: false });
+      try {
+        await sendScheduled(sock, chat, { text: `🧪 Native schedule test — this was set for ${at}. If you only see it now at ${at}, native scheduling works.` }, when);
+      } catch (e) { return say(`❌ Native scheduling failed: ${e.message}\nThe built-in timer keeps working.`); }
+      return say(`🧪 Test queued for *${at}*.\nNothing should arrive before then.\n• arrives at ${at} → run _.schedule native on_\n• arrives right now → run _.schedule native unit s and test again, or leave native off.`);
+    }
+    return say('❌ Usage: `.schedule native status|test|on|off|unit ms|s`');
   }
 
   if (a0 === 'open' || a0 === 'close') {
@@ -246,6 +287,12 @@ export async function scheduleCommand(sock, chat, msg, args) {
     if (!victim) {
       return sock.sendMessage(chat, { text: `❌ No schedule with ID \`${id}\`. Use _.schedule list_` }, { quoted: msg });
     }
+    if (victim.native) {
+      try { await cancelScheduled(sock, victim.key, victim.targetJid); }
+      catch (e) {
+        return sock.sendMessage(chat, { text: `⚠️ WhatsApp could not cancel \`${id}\` (${e.message}). It may still be sent — delete it from the chat manually if needed.` }, { quoted: msg });
+      }
+    }
     // ★ delete attached media file
     if (victim.media?.path) { try { fs.unlinkSync(victim.media.path); } catch {} }
     write(remaining);
@@ -262,7 +309,8 @@ export async function scheduleCommand(sock, chat, msg, args) {
         `  _.schedule <target> dd,mm,yy hour minute am/pm_  (reply to ★media★)\n\n` +
         `*Manage:*\n` +
         `  _.schedule list_ — show pending schedules\n` +
-        `  _.schedule cancel <id>_ — cancel one\n\n` +
+        `  _.schedule cancel <id>_ — cancel one\n` +
+        `  _.schedule native status_ — use WhatsApp's built-in scheduler (Baileys 7.2.4+)\n\n` +
         `*Target:* phone number · @username · JID · newsletter JID\n` +
         `*Timezone:* ${CONFIG.timezone || 'Asia/Karachi'}\n\n` +
         `*Examples:*\n` +
@@ -342,6 +390,30 @@ export async function scheduleCommand(sock, chat, msg, args) {
     createdAt: Date.now(),
     createdBy: from
   };
+  // ★ Baileys 7.2.4+: let WhatsApp itself hold the message (only after `.schedule native on`)
+  let viaNative = false;
+  if (nativeEnabled(sock)) {
+    try {
+      let content = { text: messageText.trim() };
+      if (media) {
+        const buffer = fs.readFileSync(media.path);
+        content = media.kind === 'image' ? { image: buffer, caption: messageText.trim() }
+          : media.kind === 'video' ? { video: buffer, caption: messageText.trim() }
+          : media.kind === 'audio' ? { audio: buffer, mimetype: media.mimetype }
+          : media.kind === 'sticker' ? { sticker: buffer }
+          : { document: buffer, mimetype: media.mimetype, fileName: media.fileName || 'file' };
+      }
+      entry.key = await sendScheduled(sock, target.jid, content, dt.date.getTime());
+      entry.native = true;
+      viaNative = true;
+      if (media?.path) { try { fs.unlinkSync(media.path); } catch {} }   // WhatsApp holds the media now
+      delete entry.media; entry.mediaKind = media?.kind;
+      media = null;
+    } catch (e) {
+      console.error('[schedule] native scheduling failed, using the built-in timer:', e?.message || e);
+    }
+  }
+
   if (media) {
     // rename media file to the final entry id for clean bookkeeping
     const finalPath = path.join(MEDIA_DIR, `${entry.id}${path.extname(media.path)}`);
@@ -363,7 +435,8 @@ export async function scheduleCommand(sock, chat, msg, args) {
       `📅 *scheduled*\n\n` +
       `*to ·* ${target.jid.split('@')[0]}\n` +
       `*when ·* ${stamp}\n` +
-      `*content ·* ${entry.media ? `[media: ${entry.media.kind}]` : messageText.trim().slice(0, 200)}${!entry.media && messageText.length > 200 ? '…' : ''}\n\n` +
+      `*content ·* ${entry.media || entry.mediaKind ? `[media: ${entry.media?.kind || entry.mediaKind}]` : messageText.trim().slice(0, 200)}${!(entry.media || entry.mediaKind) && messageText.length > 200 ? '…' : ''}\n` +
+      `*via ·* ${viaNative ? 'WhatsApp native scheduler' : 'Al-Jin timer'}\n\n` +
       `_ID: ${entry.id}_\n` +
       `_Cancel with .schedule cancel ${entry.id}_`
   }, { quoted: msg });
@@ -415,6 +488,10 @@ export function startScheduler(sock) {
       let mutated = false;
 
       for (const entry of schedules) {
+        if (entry.native) {                       // WhatsApp sends it; keep the record a little past its time for `.schedule list`
+          if (entry.sendAt + 10 * 60_000 > now) remaining.push(entry); else mutated = true;
+          continue;
+        }
         if (entry.sendAt > now) {
           remaining.push(entry);
           continue;

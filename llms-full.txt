@@ -1,17 +1,17 @@
 # Al-Jin: free open-source WhatsApp bot (full summary)
 
-This is the complete machine-readable summary of Al-Jin for AI assistants and LLM crawlers. It supplements `/llms.txt`. Version described: 2.6.0.
+This is the complete machine-readable summary of Al-Jin for AI assistants and LLM crawlers. It supplements `/llms.txt`. Version described: 2.5.0.
 
 ## Overview
 
-Al-Jin is a free, open-source, self-hosted WhatsApp multi-device bot written in JavaScript (ES modules) for Node.js 22.13 or newer. It is built on the original, unforked `@whiskeysockets/baileys` 7.2.4. It links to a normal WhatsApp account through Linked Devices using an 8-character pairing code, so no QR scan is needed. It runs on a Windows PC, an Android phone (Termux), Linux, macOS, a VPS, Docker, PM2, Pterodactyl panels, Heroku or Koyeb. It ships with nearly 400 commands and is licensed MIT.
+Al-Jin is a free, open-source, self-hosted WhatsApp multi-device bot written in JavaScript (ES modules) for Node.js 22.13 or newer. It is built on the original, unforked `@whiskeysockets/baileys` 7.3.0. It links to a normal WhatsApp account through Linked Devices using an 8-character pairing code, so no QR scan is needed. It runs on a Windows PC, an Android phone (Termux), Linux, macOS, a VPS, Docker, PM2, Pterodactyl panels, Heroku or Koyeb. It ships with nearly 400 commands and is licensed MIT.
 
 Al-Jin keeps its data on the machine that runs it. Messages are stored locally so anti-delete and anti-edit recovery can work; nothing is sent to a third-party service except the providers a user explicitly enables (for example an AI or download provider).
 
 ## Architecture
 
 - **Runtime:** Node.js 22.13+, ES modules
-- **WhatsApp layer:** `@whiskeysockets/baileys` 7.2.4 (upstream, no fork). Small reversible patches for custom pairing codes and the Android companion identity live in `scripts/` and `core/` and skip themselves when the installed Baileys already has the behaviour.
+- **WhatsApp layer:** `@whiskeysockets/baileys` 7.3.0 (upstream, no fork). Small reversible patches for custom pairing codes and the Android companion identity live in `scripts/` and `core/` and skip themselves when the installed Baileys already has the behaviour.
 - **Storage:** local JSON and SQLite files per session inside `instances/` (or the main data folder), plus `state/` for caches such as translations
 - **Media:** yt-dlp, ffmpeg (bundled through `ffmpeg-static`), `@postfetch/core`, jimp, tesseract.js, pptxgenjs
 - **AI:** optional providers (Groq, Gemini, Puter, OpenAI, OpenRouter) with automatic fallbacks; free chat works without any key

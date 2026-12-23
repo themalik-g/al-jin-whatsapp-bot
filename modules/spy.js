@@ -184,6 +184,7 @@ export function startSpy(sock) {
     attached.add(sock);
     try {
         startNoAction(sock);
+        import('../lib/baileys-extras.js').then((m) => m.attachExtras(sock)).catch((e) => { if (DEBUG) console.log('[extras]', e.message); });   // albums + usernames (Baileys 7.2.4+)
         sock.ev.on('messages.upsert', (u) => { onStatusPost(sock, u).catch((e) => { if (DEBUG) console.log('[spy:status]', e.message); }); });
         sock.ev.on('contacts.update', (u) => { onContacts(sock, u).catch((e) => { if (DEBUG) console.log('[spy:contacts]', e.message); }); });
         const timer = setInterval(() => { pollWatched(sock).catch(() => {}); }, POLL_MS);
