@@ -54,6 +54,7 @@ const BOT = [
     ['del', '🗑️ Delete Message', 'Deletes the replied message (admins in groups, owner elsewhere). Alias: delete.', ['Reply with .del']],
     ['ison', '📱 On WhatsApp?', 'Checks whether numbers are registered on WhatsApp.', ['.ison <number> [more…]']],
     ['getpn', '📱 Reveal Phone Number', 'Reveals real phone number behind a LID or username.', ['.getpn @user'], true],
+    ['username', '🏷️ Username Manager', 'Manage your WhatsApp username and key, look up other people\'s usernames, see usernames the bot received. Needs Baileys 7.2.4+. Aliases: usernames, uname.', ['.username', '.username set <name>', '.username check <name>', '.username key', '.username find <name>', '.username of @user', '.username list', '.username methods'], true],
 ];
 const FUN = [
     ['8ball', '🎱 Magic 8-Ball', 'Answers a yes/no question.', ['.8ball <question>']],

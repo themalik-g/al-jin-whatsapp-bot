@@ -3,6 +3,8 @@
 //   .sticker (.s)  image / video / GIF  →  WhatsApp sticker (static or animated WebP)
 //                  a video WITH sound becomes ONE native sound sticker (lib/sound-sticker.js); if that fails, or with
 //                  `split`, it is the sticker + its audio. `mute` drops the audio. Replying to a sound sticker re-sends it.
+//   .sticker       reply to an ALBUM    →  every photo/video of the album becomes a sticker, sent as ONE real
+//                  sticker pack (Baileys 7.2.4+, up to 60). `.sticker My Pack | Me` names it, `single` skips this.
 //   .toimg         sticker              →  image (JPEG; first frame if animated)
 //   .tovid         sticker              →  video (MP4; animated stickers keep their animation)
 //
@@ -19,6 +21,10 @@ import { downloadContentFromMessage } from '@whiskeysockets/baileys';
 import { ffmpegPath } from '../lib/ffmpeg-resolver.js';
 import { getTmpDir, cleanFile } from '../lib/ytdlp.js';
 import { inspectWebp, webpToMp4, webpToJpg } from '../lib/webp-anim.js';
+import crypto from 'node:crypto';
+import { findAlbum } from '../lib/baileys-extras.js';
+import { sendStickerPack, MAX_PACK } from '../lib/sticker-pack.js';
+import { withStickerExif } from '../lib/webp-exif.js';
 import { soundStickersEnabled, sendSoundSticker, resendSoundSticker, findSoundSticker } from '../lib/sound-sticker.js';
 
 const BRAND = 'Provided by 𝐀𝐥-𝐉𝐢𝐧';
@@ -196,6 +202,55 @@ async function encodeSticker(inputPath, outputPath, { animated, crop }) {
   throw fail('animated sticker still too large', 'the animation is too large for a sticker — try a shorter clip');
 }
 
+
+// ── album → sticker pack ─────────────────────────────────────────────────
+const MAX_PACK_ANIMATED = 20;                       // animated stickers are heavy: keep RAM bounded
+const PACK_WORDS = /^(crop|fill|full|fit|pad|mute|muted|noaudio|nosound|silent|split|single|one|solo|pack)$/i;
+
+/** One album item → sticker WebP (with pack metadata) as a Buffer. Temp files are always removed. */
+async function albumItemToSticker(item, { crop, packName, author, packId }) {
+  const id = uid();
+  const inputPath = path.join(getTmpDir(), `pk_in_${id}.bin`);
+  const outputPath = path.join(getTmpDir(), `pk_out_${id}.webp`);
+  try {
+    if (Number(item.node.fileLength || 0) > MAX_INPUT_BYTES) throw fail('too large', 'file too large');
+    await downloadToFile(item.node, item.kind, inputPath);
+    const animated = item.kind === 'video';
+    await encodeSticker(inputPath, outputPath, { animated, crop });
+    const webp = withStickerExif(fs.readFileSync(outputPath), { packName, author, packId, emojis: ['✨'] });
+    return { webp, animated, emojis: ['✨'] };
+  } finally { cleanFile(inputPath); cleanFile(outputPath); }
+}
+
+async function albumToPack(sock, chat, msg, album, args, reply) {
+  const words = args.filter((a) => !PACK_WORDS.test(a)).join(' ').split('|');
+  const packName = (words[0] || '').trim() || 'Al-Jin Pack';
+  const author = (words[1] || '').trim() || 'Al-Jin';
+  const crop = args.some((a) => /^(crop|fill|full)$/i.test(a));
+  const packId = crypto.randomUUID();
+
+  let items = album.items.slice(0, MAX_PACK);
+  let animatedLeft = MAX_PACK_ANIMATED;
+  items = items.filter((i) => i.kind !== 'video' || animatedLeft-- > 0);
+
+  await reply(`📦 Building a sticker pack from ${items.length} album item${items.length === 1 ? '' : 's'}${album.expected && album.expected > album.items.length ? ` (the bot saw ${album.items.length} of ${album.expected})` : ''}…`);
+  const stickers = [];
+  let failed = 0;
+  await queue.add(async () => {
+    for (const item of items) {
+      try { stickers.push(await albumItemToSticker(item, { crop, packName, author, packId })); }
+      catch (e) { failed++; console.error('[sticker:pack-item]', e?.userMessage || e?.message || e); }
+    }
+  });
+  if (!stickers.length) return reply('⚠️ None of the album items could be converted into stickers.');
+
+  const mode = await sendStickerPack(sock, chat, msg, { name: packName, publisher: author, stickers });
+  const notes = [];
+  if (failed) notes.push(`${failed} item${failed === 1 ? '' : 's'} could not be converted`);
+  if (mode === 'individual') notes.push('sent one by one (this WhatsApp/Baileys build could not send a native pack)');
+  if (notes.length) await reply(`ℹ️ ${notes.join(' · ')}.`);
+}
+
 export async function stickerCommand(sock, chat, msg, args = []) {
   const reply = (text) => sock.sendMessage(chat, { text }, { quoted: msg }).catch(() => {});
   const files = [];
@@ -211,10 +266,20 @@ export async function stickerCommand(sock, chat, msg, args = []) {
     }
 
     const quoted = unwrap(rawQuoted);
+
+    // Replying to an album → one sticker pack with every item (skip with `.sticker single`).
+    if (rawQuoted && !args.some((a) => /^(single|one|solo)$/i.test(a))) {
+      const unwrapped = unwrap(rawQuoted) || {};
+      const album = findAlbum(sock, contextOf(m)?.stanzaId);
+      if (album && album.items.length >= 2) return await albumToPack(sock, chat, msg, album, args, reply);
+      if (unwrapped.albumMessage && !album) {
+        return await reply('📦 I can only turn albums into packs when they arrived while I was online. Send the album again (or reply to one photo) and retry — or use `.sticker single` on one photo.');
+      }
+    }
     const media = classify(quoted) || classify(m);
 
     if (!media) {
-      return await reply('🎨 *sticker*\n\nSend or reply to an image, video or GIF with `.sticker` (or `.s`).\nAdd `crop` to fill the whole square: `.sticker crop`\nVideos with sound become ONE sticker that plays the sound. `.sticker split` sends sticker and audio separately, `.sticker mute` drops the audio. Reply `.sticker` to a sound sticker to send it again.');
+      return await reply('🎨 *sticker*\n\nSend or reply to an image, video or GIF with `.sticker` (or `.s`).\nAdd `crop` to fill the whole square: `.sticker crop`\nVideos with sound become ONE sticker that plays the sound. `.sticker split` sends sticker and audio separately, `.sticker mute` drops the audio. Reply `.sticker` to a sound sticker to send it again.\n📦 Reply `.sticker` to an *album* to get all of it as ONE sticker pack (`.sticker My Pack | Author` to name it, `single` for one sticker only).');
     }
     const declared = Number(media.node.fileLength || 0);
     if (declared > MAX_INPUT_BYTES) {

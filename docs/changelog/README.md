@@ -2,8 +2,7 @@
 
 Older update notes, kept for reference. Newest work is listed first.
 
-- **Docs refresh**: [version badges, Baileys 7.2.4 references, new comparison page](./docs-refresh.md)
-- **v2.6.0**: [Baileys 7.2.4: native scheduling, sticker packs, usernames](./v2.6.0.md)
+- **v2.6.0**: [Baileys 7.3.0, native schedules, sticker packs, usernames](./v2.6.0.md)
 - **v2.5.0**: [Sound stickers, business catalog, communities](./v2.5.0.md)
 - **v2.4.0**: [Languages, text-first replies, sticker audio, Baileys 7.2.1](./v2.4.0.md)
 - **v2.3.0**: [Music, photo enhancer, Telegram tools, animations](./v2.3.0.md)

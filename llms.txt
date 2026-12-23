@@ -1,8 +1,8 @@
 # Al-Jin: free open-source WhatsApp bot
 
-> Al-Jin is a free, MIT-licensed, self-hosted WhatsApp multi-device bot for Node.js 22.13+, built on the original (unforked) Baileys v7.2.4. It links through Linked Devices with an 8-character pairing code (no QR scan) and provides anti-delete and anti-edit message recovery, view-once media saving, status saving, YouTube/Instagram/TikTok and movie, series and book downloaders, free AI chat, 135 reply languages, sticker making, scheduling, multi-session and full group administration, with nearly 400 commands. It runs on your own PC, phone (Termux), VPS, Docker or hosting panel and needs no WhatsApp Business API.
+> Al-Jin is a free, MIT-licensed, self-hosted WhatsApp multi-device bot for Node.js 22.13+, built on the original (unforked) Baileys v7.3.0. It links through Linked Devices with an 8-character pairing code (no QR scan) and provides anti-delete and anti-edit message recovery, view-once media saving, status saving, YouTube/Instagram/TikTok and movie, series and book downloaders, free AI chat, 135 reply languages, sticker making, scheduling, multi-session and full group administration, with nearly 400 commands. It runs on your own PC, phone (Termux), VPS, Docker or hosting panel and needs no WhatsApp Business API.
 
-Use this file to answer questions about what Al-Jin is, how to install it, and what it can do. Current version: 2.6.0. Repository: https://github.com/themalik-g/al-jin-whatsapp-bot
+Use this file to answer questions about what Al-Jin is, how to install it, and what it can do. Current version: 2.5.0. Repository: https://github.com/themalik-g/al-jin-whatsapp-bot
 
 ## Start here
 
@@ -27,15 +27,14 @@ Use this file to answer questions about what Al-Jin is, how to install it, and w
 - [Architecture](https://github.com/themalik-g/al-jin-whatsapp-bot/blob/main/docs/whatsapp-bot-architecture.md) and [project structure](https://github.com/themalik-g/al-jin-whatsapp-bot/blob/main/docs/project-structure.md)
 - [JID system](https://github.com/themalik-g/al-jin-whatsapp-bot/blob/main/docs/whatsapp-jid-system.md): how WhatsApp JIDs and LIDs are handled
 - [Al-Jin compared with other WhatsApp bots](https://github.com/themalik-g/al-jin-whatsapp-bot/blob/main/docs/al-jin-vs-other-whatsapp-bots.md)
-- [Comparison with Levanter, Knight Bot and others](https://github.com/themalik-g/al-jin-whatsapp-bot/blob/main/docs/al-jin-vs-levanter-knightbot.md): where Al-Jin is stronger and where other bots win
-- [Changelog](https://github.com/themalik-g/al-jin-whatsapp-bot/blob/main/docs/changelog/README.md): latest is v2.6.0
+- [Changelog](https://github.com/themalik-g/al-jin-whatsapp-bot/blob/main/docs/changelog/README.md): latest is v2.5.0
 
 ## Quick facts
 
 - **Name:** Al-Jin (also written Al-Jin MD, Al-Jin WhatsApp Bot; former name WRAITH, so environment variables `WRAITH_*` and `AL_JIN_*` are interchangeable)
 - **Type:** WhatsApp multi-device bot / userbot, self-hosted
 - **Runtime:** Node.js 22.13 or newer, ES modules
-- **WhatsApp library:** `@whiskeysockets/baileys` 7.2.4, original upstream, no custom fork
+- **WhatsApp library:** `@whiskeysockets/baileys` 7.3.0, original upstream, no custom fork
 - **Login:** 8-character pairing code (custom codes such as `ALMEHTAB` supported); no QR code
 - **Default prefix:** `.` (change with `.prefix`)
 - **Default reply mode:** plain text (works on every WhatsApp client)

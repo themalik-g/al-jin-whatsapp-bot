@@ -8,7 +8,7 @@ The `runtime` folders (`instances/`, `vault/`) are created on first run and are 
 
 ## Tech stack
 
-Node.js 22.13+ (ESM) · [Baileys](https://github.com/WhiskeySockets/Baileys) `7.2.4` (original, unforked) · FFmpeg · yt-dlp · Tesseract.js · PptxGenJS · PM2 · Docker.
+Node.js 22.13+ (ESM) · [Baileys](https://github.com/WhiskeySockets/Baileys) `7.3.0` (original, unforked) · FFmpeg · yt-dlp · Tesseract.js · PptxGenJS · PM2 · Docker.
 
 ## Diagram
 
@@ -35,7 +35,7 @@ flowchart LR
     LIBF4["video-converter.js<br/>webp-anim.js<br/>webp-exif.js<br/>x.js<br/>ytdlp.js<br/>ytsearch.js<br/>zipstream.js<br/>ppt/ (generator, renderer, schema)"]
     SCR["📁 scripts/<br/><i>postinstall</i>"]
     SCRF1["apply-baileys-patch.js"]
-    PAT["📁 patches/<br/><i>legacy rc14 decrypt fix (no-op on 7.2.x)</i>"]
+    PAT["📁 patches/<br/><i>legacy rc14 fix (inactive on 7.x)</i>"]
     PATF1["decode-wa-message.js"]
     ST["📁 state/<br/><i>small JSON state</i>"]
     STF1["ghost-ledger.json<br/>ghost.json<br/>lurk.json<br/>owner.json<br/>peek.json"]
@@ -111,7 +111,7 @@ al-jin-whatsapp-bot/
 ├── modules/                 # 79 command modules (ghost, peek, lurk, download, group, ppt ...)
 ├── lib/                     # 43 helpers (yt-dlp, FFmpeg, LLM, subtitles, movies, ppt/ ...)
 ├── scripts/                 # apply-baileys-patch.js (runs on postinstall)
-├── patches/                 # legacy Baileys rc14 decrypt fix (not used on 7.2.x)
+├── patches/                 # legacy rc14 decrypt fix (does nothing on 7.x)
 ├── state/                   # Small JSON state (ghost ledger, lurk, peek, owner)
 ├── fonts/                   # Fonts for stickers and text effects
 ├── test/                    # 19 test files

@@ -34,6 +34,7 @@ const LOADERS = {
     anim: () => import('./x-anim.js'),
         tdl: () => import('./x-tdl.js'),
     getpn: () => import('./x-getpn.js'),   // ← add
+    username: () => import('./username.js'),
 
 };
 
@@ -208,6 +209,8 @@ const TABLE = [
         ['tdl', 'tdl', 'tdl', 'owner'],
     // reveal PN behind username / @lid (owner)
     ['getpn', 'getpn', 'getpn', 'owner', 'getnumber', 'revealpn'],   // ← add
+    // WhatsApp usernames (Baileys 7.2.4+)
+    ['username', 'username', 'username', 'owner', 'usernames', 'uname'],
 
 ];
 
