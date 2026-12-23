@@ -175,14 +175,27 @@ function stickerFilter(crop) {
 }
 
 const STATIC_TRIES = [80, 60, 40, 25];
+
+// Try FULL input duration first (up to 30s), reducing quality/fps until the WebP fits under
+// ANIMATED_LIMIT. Only fall back to shorter durations if even the lowest-quality full-length
+// encode is too big. This is what lets sound stickers be longer than the old 5s ceiling.
 const ANIMATED_TRIES = [
-  { fps: 12, quality: 50, seconds: 8 },
-  { fps: 10, quality: 35, seconds: 7 },
-  { fps: 8,  quality: 25, seconds: 6 },
+  { fps: 12, quality: 50, seconds: 30 },
+  { fps: 10, quality: 35, seconds: 30 },
+  { fps: 8,  quality: 20, seconds: 30 },
+  { fps: 6,  quality: 15, seconds: 30 },
+  { fps: 6,  quality: 10, seconds: 30 },
+  { fps: 8,  quality: 20, seconds: 15 },
+  { fps: 8,  quality: 15, seconds: 10 },
   { fps: 8,  quality: 15, seconds: 5 },
 ];
 
-async function encodeSticker(inputPath, outputPath, { animated, crop }) {
+/**
+ * Returns the ACTUAL encoded duration (seconds) when animated, or null for static.
+ * `duration` (input length, seconds, may be null) lets us report the real sticker length
+ * instead of the cap, so the audio `seconds` field matches the visual clip.
+ */
+async function encodeSticker(inputPath, outputPath, { animated, crop, duration = null }) {
   const vf = stickerFilter(crop);
   if (!animated) {
     for (const q of STATIC_TRIES) {
@@ -197,7 +210,9 @@ async function encodeSticker(inputPath, outputPath, { animated, crop }) {
       '-vf', `fps=${t.fps},${vf}`,
       '-c:v', 'libwebp', '-loop', '0', '-preset', 'default', '-compression_level', '4',
       '-quality', String(t.quality), '-an', outputPath], 90000);
-    if (sizeOf(outputPath) <= ANIMATED_LIMIT) return t.seconds;   // length the sticker was cut to
+    if (sizeOf(outputPath) <= ANIMATED_LIMIT) {
+      return duration ? Math.min(t.seconds, Math.ceil(duration)) : t.seconds;
+    }
   }
   throw fail('animated sticker still too large', 'the animation is too large for a sticker — try a shorter clip');
 }
@@ -305,7 +320,8 @@ export async function stickerCommand(sock, chat, msg, args = []) {
       console.log('[sticker] audio track:', withAudio ? `yes (${info.duration ? info.duration.toFixed(1) + 's' : 'length unknown'})` : 'no');
       const crop = userCrop || (withAudio && !fit && !split);
 
-      const seconds = await encodeSticker(inputPath, outputPath, { animated: media.animated, crop });
+      // Pass input duration so encodeSticker can report the REAL encoded length (not the cap).
+      const seconds = await encodeSticker(inputPath, outputPath, { animated: media.animated, crop, duration: info.duration });
       const sendPlain = () => sock.sendMessage(chat, {
         sticker: { url: outputPath },
         ...(media.animated ? { isAnimated: true } : {}),
@@ -314,6 +330,7 @@ export async function stickerCommand(sock, chat, msg, args = []) {
 
       // the audio must be exactly as long as the sticker (and never longer than the video)
       const audioSeconds = info.duration ? Math.max(1, Math.min(seconds || Infinity, Math.ceil(info.duration))) : seconds;
+      console.log('[sticker] durations → sticker:', seconds, 's · audio:', audioSeconds, 's');
 
       // 1) ONE native sound sticker
       if (!split && soundStickersEnabled()) {
