@@ -380,4 +380,58 @@ export async function stickerCommand(sock, chat, msg, args = []) {
       try {
         await extractAudio(inputPath, audioPath, audioSeconds);
         if (sizeOf(audioPath) <= 0) throw fail('empty audio file', 'no sound could be extracted');
-        await sock.sendMessage(chat, { audio: { url: audioPath }, mimetype: 'audio/mp4', ptt: false, ...(au
+        await sock.sendMessage(chat, { audio: { url: audioPath }, mimetype: 'audio/mp4', ptt: false, ...(audioSeconds ? { seconds: audioSeconds } : {}) }, { quoted: msg });
+      } catch (e) {
+        console.error('[sticker:audio]', e?.userMessage || e?.message || e);
+        await reply(`⚠️ The sticker was sent, but its sound could not be attached: ${e?.userMessage || 'audio conversion failed'}.`);
+      }
+    });
+  } catch (e) {
+    console.error('[sticker]', e?.message || e);
+    await reply(`⚠️ Sticker creation failed: ${e?.userMessage || 'the media could not be converted'}.`);
+  } finally {
+    for (const f of files) cleanFile(f);
+  }
+}
+
+// ── .toimg / .tovid ──────────────────────────────────────────────────────
+async function convertSticker(sock, chat, msg, args, wantVideo) {
+  const reply = (text) => sock.sendMessage(chat, { text }, { quoted: msg }).catch(() => {});
+  const files = [];
+  const cmd = wantVideo ? 'tovid' : 'toimg';
+  try {
+    const node = findQuotedOrOwnSticker(msg);
+    if (!node) {
+      return await reply(`🖼️ *${cmd}*\n\nReply to a sticker with \`.${cmd}\`.${wantVideo ? '\nAnimated stickers become a video; add `black` for a black background (default white).' : '\nAnimated stickers give their first frame — use `.tovid` for the full video.'}`);
+    }
+    if (Number(node.fileLength || 0) > MAX_INPUT_BYTES) {
+      return await reply('⚠️ That sticker is too large to convert.');
+    }
+    const background = args.some((a) => /^black$/i.test(a)) ? 'black' : 'white';
+
+    await queue.add(async () => {
+      const webp = await downloadToBuffer(node, 'sticker');
+      const id = uid();
+      const outputPath = path.join(getTmpDir(), `stk_out_${id}.${wantVideo ? 'mp4' : 'jpg'}`);
+      files.push(outputPath);
+
+      try { inspectWebp(webp); } catch (e) { throw fail(e.message, 'this is not a valid WebP sticker'); }
+
+      if (wantVideo) {
+        await webpToMp4(webp, outputPath, ffmpegPath, { background });
+        await sock.sendMessage(chat, { video: { url: outputPath }, mimetype: 'video/mp4', caption: BRAND }, { quoted: msg });
+      } else {
+        await webpToJpg(webp, outputPath, ffmpegPath, { background });
+        await sock.sendMessage(chat, { image: { url: outputPath }, caption: BRAND }, { quoted: msg });
+      }
+    });
+  } catch (e) {
+    console.error(`[${cmd}]`, e?.message || e);
+    await reply(`⚠️ Conversion failed: ${e?.userMessage || 'the sticker could not be converted'}.`);
+  } finally {
+    for (const f of files) cleanFile(f);
+  }
+}
+
+export const toimgCommand = (sock, chat, msg, args = []) => convertSticker(sock, chat, msg, args, false);
+export const tovidCommand = (sock, chat, msg, args = []) => convertSticker(sock, chat, msg, args, true);
