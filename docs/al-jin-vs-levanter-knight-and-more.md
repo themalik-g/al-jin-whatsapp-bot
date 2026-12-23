@@ -4,7 +4,7 @@
 **Snapshot date: 18 December 2026**
 **Owner & Maintainer: MALIK (themalik-g)**
 **Repository: https://github.com/themalik-g/al-jin-whatsapp-bot.git**
-**Manual: https://github.com/themalik-g/wraith_manual (62-page PDF, v2.3.0)**
+**Manual: https://github.com/themalik-g/wraith_manual (62-page PDF, v2.6.0)**
 **Licence: MIT — Copyright 2026 MALIK**
 
 ---
@@ -32,7 +32,7 @@ These are the standout engineering controls and rare features that Al-Jin ships 
    - PPT, Movies, and other heavy engines are **not forced on the core bot**. Running `.install ppt` or `.install movie` explicitly tells you how much RAM and storage it will occupy before installing.
 4. **Cgroup v1/v2 Container-Aware Intelligent Startup + Autoheal**
    - Reads the exact container memory/CPU quota at boot (`lib/sysinfo.js`) so limits match the hosting panel; `core/autoheal.js` trims caches, runs GC, and gracefully restarts if needed without boot loops.
-5. **Forkless View-Once Fixation on Stock Baileys 7.2.4 — Exact Method Disclosed**
+5. **Forkless View-Once Fixation on Stock Baileys 7.3.0 (latest as of today) — Exact Method Disclosed**
    - No hidden fork. Al-Jin registers as an **Android companion identity (`Browsers.android`)** so WhatsApp sends real view-once payloads instead of empty stubs, applied via version-verified local patch (`scripts/apply-baileys-patch.js`). Commands: `.peek`, `.peek auto on`, `.peek dest owner|same|both`.
 6. **JID/LID Local Conversion & Per-Session Cache (`core/jid-resolver.js`)**
    - Solves WhatsApp’s JID→LID migration locally with bidirectional cache/resolver (`LID_TO_PN_CACHE`, `cacheLidPnMapping`, `getBestUserJidSync`, `resolvePnToLid`, `.getjid`).
@@ -79,7 +79,7 @@ Al-Jin is the **#1 Baileys bot** because it wins on **real shipped code**, not i
 |---|---|---|---|---|
 | **Licence** | **MIT**, consistent (`LICENSE` + `package.json`) | Ambiguous (GitHub: none; `package.json`: MIT) | Inconsistent (README: MIT; `package.json`: ISC) | MIT |
 | **Codebase origin** | **Original architecture**, patch-over-fork | Private Bitbucket Baileys fork (`lyfe00011/baileys.git`) | **Modified Cheems-Bot-MD lineage** | General upstream v7 bot |
-| **Baileys source** | **Stock upstream npm, pinned `7.2.4`** | Private fork | Upstream, version unpinned | Upstream v7 |
+| **Baileys source** | **Stock upstream npm, pinned `7.3.0`** | Private fork | Upstream, version unpinned | Upstream v7 |
 | **Command count** | **400+ real commands** | ~180 cmds + 50 plugins ≈ 230 total | Small admin template | Reported 300+ |
 | **Plugin reality** | Built-in modules + **opt-in `.install` heavy engines** with RAM/storage disclosure | 50+ plugins include many advertisement/promo entries | Inherited Cheems templates | Plugin store |
 | **Download reliability** | Multi-engine (`yt-dlp` + `@postfetch/core`) **with `ytcookies` support / fallback** | Plugin-dependent | **Relies on third-party "racing APIs" + own API; no `ytcookies` option if blocked** | Universal downloader |
@@ -229,7 +229,7 @@ Multi-session, presence, Guard+, Ghost/Peek/Lurk (`.peek`), 135 languages (`.lan
 
 ---
 
-## Final Ranking (18 Dec 2026)
+## Final Ranking (23 Dec 2026)
 
 | Rank | Bot | Summary |
 |---|---|---|
@@ -246,7 +246,7 @@ Multi-session, presence, Guard+, Ghost/Peek/Lurk (`.peek`), 135 languages (`.lan
 ```bash
 # 1. Fork check (stock upstream pin?)
 grep -n "baileys" package.json
-# Al-Jin: "@whiskeysockets/baileys": "7.2.4"
+# Al-Jin: "@whiskeysockets/baileys": "7.3.0"
 
 # 2. Licence consistency
 head -3 LICENSE; grep -n "license" package.json
