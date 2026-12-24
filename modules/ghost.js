@@ -9,6 +9,7 @@ import { getBestUserJid } from '../core/jid-resolver.js';
 import { extractViewOnce } from './peek.js';
 import { sendInteractive, createQuickReply } from '../lib/buttons.js';
 import { getPrefix } from '../core/settings.js';
+import { shouldLog } from '../core/log-filter.js';
 import { inState, statePath } from '../core/paths.js';
 import { sessionLocal, perSession, forEachSession } from '../core/context.js';
 
@@ -275,6 +276,7 @@ export async function ghostCommand(sock, chat, msg, args) {
 //  REMEMBER
 // ─────────────────────────────────────────────
 export async function remember(sock, msg) {
+  if (!shouldLog(msg.key)) return;
     if (msg.key?.fromMe) return;
     const s = read();
     if (!s.on && !s.edit) return;
@@ -305,9 +307,9 @@ export async function remember(sock, msg) {
             record.media = vo.type;
             record.text = vo.node.caption || '';
             const ext = vo.type === 'image' ? 'jpg' : (vo.type === 'video' ? 'mp4' : 'ogg');
-            const fp = vaultPath(vaultMediaName(record.from, 'ghost', id, ext));
+            const fp = vaultPath(vaultMediaName(record.from, 'viewonce', id, ext));
             await saveStreamToFile(vo.node, vo.type, fp);
-            record.file = fp;
+            // view-once stays in the vault: record.file is left empty so the ghost cleanup never deletes it
             try {
                 const voSender = record.from;
                 const caption = `👁️ *ghost captured a view-once ${vo.type}*\nfrom @${digitsOf(voSender)}`;
@@ -316,7 +318,6 @@ export async function remember(sock, msg) {
                 else if (vo.type === 'video') payload = { video: { url: fp }, caption, mentions: [voSender] };
                 else payload = { audio: { url: fp }, mimetype: vo.node.mimetype || 'audio/mpeg', ptt: false, caption, mentions: [voSender] };
                 await sock.sendMessage(ownerJid(), payload);
-                dropFromVault(fp); record.file = null;
             } catch (e) { if (DEBUG) console.log('[ghost] view-once forward failed:', e.message); }
         } else if (msg.message?.imageMessage) {
             record.media = 'image';
@@ -388,6 +389,7 @@ function markProcessed(set, key, max = 500) {
 //  REVEAL — delete
 // ─────────────────────────────────────────────
 export async function revealDelete(sock, msg) {
+  if (!shouldLog(msg.key, msg.message?.protocolMessage?.key)) return;
     if (msg.key?.fromMe) return;
     const s = read();
     if (!s.on) return;
@@ -456,6 +458,7 @@ export async function revealDelete(sock, msg) {
 //  REVEAL — edit
 // ─────────────────────────────────────────────
 export async function revealEdit(sock, msg) {
+  if (!shouldLog(msg.key, msg.message?.protocolMessage?.key)) return;
     if (msg.key?.fromMe) return;
     const s = read();
     if (!s.edit) return;
@@ -523,6 +526,7 @@ export async function revealEdit(sock, msg) {
 //  REVEAL — secret encrypted edit
 // ─────────────────────────────────────────────
 export async function revealSecretEdit(sock, msg) {
+  if (!shouldLog(msg.key, msg.message?.protocolMessage?.key)) return;
     if (msg.key?.fromMe) return;
     const s = read();
     if (!s.edit) return;

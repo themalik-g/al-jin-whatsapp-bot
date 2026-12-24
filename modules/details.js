@@ -106,6 +106,14 @@ const BASE_COMMAND_DETAILS = {
   },
 
   // ── GHOST / PEEK / LURK ──
+  logging: {
+    title: '📝 Logging switch',
+    description: 'Turns all logging (antidelete, antiedit, media/sticker relay, status saving, text logs) on, off, or limits it to chosen chats and people.',
+    usage: [
+      '.logging on | off — Log everything or nothing',
+      '.logging only <jid | lid | number | here> — Log only these',
+    ],
+  },
   ghost: {
     title: '👻 Ghost Mode (Antidelete & Antiedit)',
     description: 'Silently captures deleted and edited messages, media, and view-once messages. Saved content is sent directly to your owner chat.',
