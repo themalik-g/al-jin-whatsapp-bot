@@ -453,7 +453,7 @@ async function ignite(rt) {
           payload = { ...payload, contextInfo: newsletterContext(payload.contextInfo) };
         }
         // Buttons are translated in lib/native-buttons.js, polls in lib/poll.js.
-        const isButtons = payload?.interactiveButtons || payload?.buttons || payload?.sections;
+        const isButtons = payload?.interactiveButtons || payload?.buttons || payload?.sections || payload?.interactive || payload?.list;
         if (!isButtons && jid !== 'status@broadcast' && !String(jid).endsWith('@newsletter')) {
           payload = await translateContent(payload, options?.quoted);
         }

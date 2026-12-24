@@ -54,20 +54,29 @@ export function setSetting(key, value) {
 }
 
 export function getReplyMode() {
-  // text    (default) plain text, numbered replies — safe on every WhatsApp client
+  // text              plain text, numbered replies
   // poll              multi-select poll; every newly ticked option runs its command
-  // buttons           native-flow buttons (many non-business clients show "Waiting for this message")
+  // buttons (default) real WhatsApp buttons / list menus (see getButtonEngine)
   // list              one "Select option" button that opens a list menu to pick from
-  //
-  // Cards (buttons / list) are not rendered by every client, so the reply looks "skipped". Text is the
-  // default; a saved mode is honoured only when the owner chose it with .replymode (replyModeSet flag),
-  // so an old stored "list" from the previous default does not keep hiding replies.
+  // A saved mode is honoured only when the owner chose it (replyModeSet flag).
   const st = load();
   const m = (st.replyModeSet ? st.replyMode : null) || process.env.WRAITH_REPLY_MODE;
   if (m === 'poll') return 'poll';
   if (m === 'buttons') return 'buttons';
   if (m === 'list') return 'list';
-  return 'text';
+  if (m === 'text') return 'text';
+  return 'buttons';
+}
+
+// Which code builds the buttons: 'baileys' = Baileys 7.3+ built-in messages, 'builtin' = lib/native-buttons.js
+export function getButtonEngine() {
+  return load().buttonEngine === 'builtin' ? 'builtin' : 'baileys';
+}
+
+export function setButtonEngine(engine) {
+  const s = load();
+  s.buttonEngine = engine === 'builtin' ? 'builtin' : 'baileys';
+  persist();
 }
 
 export function setReplyMode(mode) {
