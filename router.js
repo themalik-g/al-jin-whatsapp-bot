@@ -4,6 +4,7 @@ import { logMessageHistory } from './modules/logger.js';
 import { peekCommand, autoPeek, watchQuotedViewOnce, sendViewOnceStubPlaceholder } from './modules/peek.js';
 import { isViewOnceStub, requestViewOnceResend } from './lib/viewonce.js';
 import { lurkCommand, lurkTick } from './modules/lurk.js';
+import { loggingCommand } from './core/log-filter.js';
 import { captureStatusStory } from './core/status-store.js';
 import { gate as limiterGate } from './core/limiter.js';
 import { adminAction, toggleProtection, handleProtection } from './modules/admin.js';
@@ -291,7 +292,7 @@ function getEphotoList() {
 
 // ─────────────────────────────────────────────
 const CRITICAL_COMMANDS = new Set([
-  'ghost', 'peek', 'lurk', 'schedule', 'nschedule', 'username', 'stickerpack', 'disappearing', 'hddp', 'fulldp',
+  'ghost', 'logging', 'peek', 'lurk', 'schedule', 'nschedule', 'username', 'stickerpack', 'disappearing', 'hddp', 'fulldp',
   'vv', 'viewonce',
   'kick', 'add', 'promote', 'demote',
   'antilink', 'antispam', 'antisticker',
@@ -673,6 +674,7 @@ export async function dispatch(sock, update, sessionId = 'main') {
           case 'jinai': await jinaiCommand(csock, chat, msg, rest); break;
           case 'jinapk': await jinapkCommand(csock, chat, msg, rest); break;
           case 'ghost': await ghostCommand(csock, chat, msg, rest); break;
+          case 'logging': await loggingCommand(csock, chat, msg, rest); break;
           case 'peek': await peekCommand(csock, chat, msg, rest); break;
           case 'lurk': await lurkCommand(csock, chat, msg, rest); break;
           case 'ping': await pingCommand(csock, chat, msg); break;

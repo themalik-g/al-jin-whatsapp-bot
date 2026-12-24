@@ -1,4 +1,5 @@
 import fs from 'fs';
+import { shouldLog } from '../core/log-filter.js';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { pipeline } from 'stream/promises';
@@ -273,6 +274,7 @@ async function attach(sock, key) {
 //  Download status media without seen/reaction
 // ─────────────────────────────────────────────
 async function downloadStatus(sock, key, statusMsg) {
+    if (!shouldLog(key)) return;
     if (!isDownloading()) return;
 
     try {

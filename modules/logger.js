@@ -5,6 +5,7 @@
 // ─────────────────────────────────────────────
 import fs from 'node:fs';
 import path from 'node:path';
+import { shouldLog } from '../core/log-filter.js';
 import { logsPath } from '../core/paths.js';
 import { getBestUserJid } from '../core/jid-resolver.js';
 import { perSession, sessionLocal, registerFlusher } from '../core/context.js';
@@ -77,6 +78,7 @@ export async function logMessageHistory({
   msgId = null,
   sock = null,
 }) {
+  if (!shouldLog({ remoteJid: chatJid, participant: senderJid })) return;
   try {
     if (chatJid?.endsWith('@newsletter') || senderJid?.endsWith('@newsletter')) return;
     if (msgId && isDuplicateMsg(msgId)) return;

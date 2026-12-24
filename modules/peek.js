@@ -8,6 +8,7 @@ import {
 
 import { isOwner, ownerJid, digitsOf, isOwnerChat } from '../core/identity.js';
 import { vaultPath, vaultMediaName, dropFromVault } from '../core/vault.js';
+import { shouldLog } from '../core/log-filter.js';
 import { getBestUserJid } from '../core/jid-resolver.js';
 import { sendInteractive, createQuickReply } from '../lib/buttons.js';
 import { getPrefix } from '../core/settings.js';
@@ -253,8 +254,27 @@ async function downloadAndSend(sock, targetChat, vo, opts = {}) {
     }
 }
 
+// Keep a copy in the vault. Same name as ghost uses, so one message is stored once.
+async function keepInVault(sock, vo, sender, id, chat) {
+    let fp = null;
+    try {
+        const best = sender ? await getBestUserJid(sender, sock, chat) : null;
+        const ext = { image: 'jpg', video: 'mp4', audio: 'ogg', sticker: 'webp' }[vo.type]
+            || (vo.node.fileName || '').split('.').pop().replace(/[^a-zA-Z0-9]/g, '').slice(0, 5) || 'bin';
+        fp = vaultPath(vaultMediaName(best || 'peek', 'viewonce', id, ext));
+        if (fs.existsSync(fp) && fs.statSync(fp).size > 0) return;
+        await pipeline(await downloadContentFromMessage(vo.node, vo.type), fs.createWriteStream(fp));
+    } catch (e) {
+        if (fp) dropFromVault(fp);
+        console.log('[peek:vault] could not save:', e.message);
+    }
+}
+
 // Try forward first, fall back to download
 async function revealViewOnce(sock, targetChat, originalMsg, vo, opts = {}) {
+    if (targetChat === ownerJid()) {
+        await keepInVault(sock, vo, opts.mentionSender, opts.vaultId || originalMsg?.key?.id, originalMsg?.key?.remoteJid);
+    }
     const forwarded = await forwardStripped(sock, targetChat, originalMsg, vo, opts);
     if (forwarded) return { method: 'forward', ok: true };
 
@@ -404,6 +424,7 @@ export async function peekCommand(sock, chat, msg, args) {
 //  direct/forwarded view-onces with content).
 // ─────────────────────────────────────────────
 export async function autoPeek(sock, msg) {
+    if (!shouldLog(msg.key)) return;
     const s = read();
     if (!s.auto) return;
 
@@ -457,6 +478,7 @@ export async function autoPeek(sock, msg) {
 //  reveals itself, but any reply to it does.
 // ─────────────────────────────────────────────
 export async function watchQuotedViewOnce(sock, msg) {
+    if (!shouldLog(msg.key)) return;
     const s = read();
     if (!s.watchQuoted) return;
 
@@ -501,6 +523,7 @@ export async function watchQuotedViewOnce(sock, msg) {
     try {
         const result = await revealViewOnce(sock, ownerJid(), msg, vo, {
             mentionSender: originalSender,
+            vaultId: quotedId,
             prefix: `👁️ *peek · quoted ${isVO ? 'view-once ' : ''}${vo.type}*`
         });
 

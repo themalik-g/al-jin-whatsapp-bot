@@ -286,6 +286,8 @@ export const REGISTRY = [
     title: 'GHOST',
     commands: [
       c('.ghost', true),
+      c('.logging on|off', true),
+      c('.logging only <jid|lid|number>', true),
       c('.ghost on', true),
       c('.ghost off', true),
       c('.ghost edit on', true),
