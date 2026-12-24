@@ -237,6 +237,7 @@ export const REGISTRY = [
       c('.lang <name|list|reset>', true),
       c('.mode', true),
       c('.replymode <text|poll|list|buttons>', true),
+      c('.button <built-in|baileys|off|test>', true),
       c('.update', true),
       c('.script'),
       c('.repo'),
@@ -808,7 +809,7 @@ function findGroup(name) {
   );
 }
 
-// ── List menu (reply mode "list", the default) ──────────────────────────────────────────────
+// ── List menu (reply modes "buttons" and "list") ──────────────────────────────────────────────
 // ONE message: the header box + a button that opens a list of categories to pick from
 // ("All" shows the whole menu, the others show that category). A link button to the channel sits beside it.
 const titleCase = (s) => String(s || '').toLowerCase().replace(/(^|[\s(&/-])([a-z])/g, (m, a, b) => a + b.toUpperCase());
@@ -842,7 +843,7 @@ function listRows(prefix, isOwnerUser) {
 async function sendListMenu(sock, chat, msg, prefix, isOwnerUser, senderJid = '', mentions = []) {
   const rows = listRows(prefix, isOwnerUser);
   if (rows.length < 2) return null;
-  const quoted = menuQuoteOn() ? businessStatusQuote() : msg;
+  const quoted = msg;   // a fake status quote can stop a button menu from showing
   const body = `${renderHeaderBox(prefix, isOwnerUser, senderJid)}\n\n👇 Tap *Select menu* and pick a category.`;
   const buttons = [
     createCtaUrl('📢 Channel', CHANNEL_LINK),
@@ -864,7 +865,7 @@ export async function helpCommand(sock, chat, msg, args) {
 
     const target = (args?.[0] || '').toLowerCase().trim();
 
-    if (!target && getReplyMode() === 'list') {
+    if (!target && ['list', 'buttons'].includes(getReplyMode())) {
       try {
         const sentList = await sendListMenu(sock, chat, msg, prefix, isOwnerUser, senderJid, mentions);
         if (sentList) return sentList;

@@ -15,13 +15,13 @@ const nscheduleCommand = (...a) => import('./modules/native.js').then(m => m.nsc
 const stickerpackCommand = (...a) => import('./modules/native.js').then(m => m.stickerpackCommand(...a));
 const usernameCommand = (...a) => import('./modules/native.js').then(m => m.usernameCommand(...a));
 import { cacheChannelFromMessage } from './core/jid-resolver.js';
-import { getPrefix, getReplyMode, setReplyMode } from './core/settings.js';
+import { getPrefix, getReplyMode, setReplyMode, getButtonEngine, setButtonEngine } from './core/settings.js';
 import { isOwner, primeSenderIdentity } from './core/identity.js';
 import { CONFIG } from './config.js';
 import { perSession, getSession } from './core/context.js';
 import { reqlocationCommand, handleIncomingLocation } from './modules/location.js';
 import { WAMessageStubType } from '@whiskeysockets/baileys';
-import { extractInteractiveResponse, matchChoice, matchQuotedCta, ctaReplyText, ctaFromInteractiveResponse } from './lib/buttons.js';
+import { extractInteractiveResponse, matchChoice, matchQuotedCta, ctaReplyText, ctaFromInteractiveResponse, sendInteractive, createQuickReply } from './lib/buttons.js';
 import { EMOJIS, getCommandCategoryEmoji, reactMsg } from './lib/reaction-helper.js';
 // extras pack (modules/x-*.js)
 import { onMessage as xOnMessage, resolveAlias as xResolveAlias } from './modules/x-hooks.js';
@@ -302,7 +302,7 @@ const CRITICAL_COMMANDS = new Set([
   'approveall', 'declineall', 'leave', 'join',
   'mute', 'unmute', 'archive', 'unarchive', 'clearchat',
   'rejectcalls', 'setpp', 'setabout', 'chatstats', 'setsession',
-  'addsession', 'delsession', 'replymode', 'install', 'uninstall',
+  'addsession', 'delsession', 'replymode', 'button', 'buttons', 'install', 'uninstall',
   'setvar', 'getvar', 'delvar',
   'addowner', 'delowner', 'ownerlist', 'setowner', 'dlcap', 'disk',
   'cpulimit', 'ramlimit', 'cpu', 'gpu', 'ram', 'rom', 'imenu',
@@ -311,7 +311,7 @@ const CRITICAL_COMMANDS = new Set([
 ]);
 
 // commands that must answer instantly even while the bot is being throttled
-const LIMITER_EXEMPT = new Set(['cpulimit', 'ramlimit', 'cpu', 'gpu', 'ram', 'rom', 'ping', 'alive', 'uptime', 'restart', 'replymode', 'imenu']);
+const LIMITER_EXEMPT = new Set(['cpulimit', 'ramlimit', 'cpu', 'gpu', 'ram', 'rom', 'ping', 'alive', 'uptime', 'restart', 'replymode', 'button', 'buttons', 'imenu']);
 
 const attachedSockets = new WeakSet();
 
@@ -563,7 +563,7 @@ export async function dispatch(sock, update, sessionId = 'main') {
         'book', 'books', 'img', 'image', 'movie', 'lyrics', 'ppt', 'couplepp',
         'welcome', 'goodbye', 'getpp', 'ig', 'insta', 'instagram', 'tiktok', 'fb',
         'igpost', 'tiktokpost', 'fbpost', 'pdl', 'pdlzip', 'postdl',
-        'alive', 'uptime', 'restart', 'replymode', 'reqlocation',
+        'alive', 'uptime', 'restart', 'replymode', 'button', 'buttons', 'reqlocation',
         'twitter', 'tw', 'pinterest', 'pin', 'threads', 'reddit', 'youtube', 'yt', 'yta',
         'gemini', 'scholar', 'scholor', 'photo', 'imagine', 'imagen', 'pinchat', 'unpinchat', 'disappearing', 'play', 'ytv', 'video', 'ytdl', 'gd', 'gdrive', 'upload',
         'shorten', 'tinyurl', 'shorturl', 'news', 'hackernews', 'hn', 'wiki', 'wikipedia', 'joke', 'advice', 'fact',
@@ -928,6 +928,28 @@ export async function dispatch(sock, update, sessionId = 'main') {
           case 'script':
           case 'repo': await scriptCommand(csock, chat, msg); break;
           case 'mode': await modeCommand(csock, chat, msg, rest); break;
+          case 'button':
+          case 'buttons': {
+            if (!senderIsOwner) { await sock.sendMessage(chat, { text: '⛔ Owner only.' }, { quoted: msg }); break; }
+            const arg = (rest[0] || '').toLowerCase().replace(/[^a-z]/g, '');
+            const label = (e) => (e === 'builtin' ? 'built-in' : 'baileys');
+            if (arg === 'builtin' || arg === 'baileys') {
+              setButtonEngine(arg);
+              setReplyMode('buttons');
+              await sock.sendMessage(chat, { text: `✅ Button system set to *${label(arg)}*\n\nSend \`${prefix}button test\` to check it.` }, { quoted: msg });
+            } else if (arg === 'off') {
+              setReplyMode('text');
+              await sock.sendMessage(chat, { text: '✅ Buttons off. Replies are plain numbered text.' }, { quoted: msg });
+            } else if (arg === 'test') {
+              await sendInteractive(sock, chat, {
+                body: `Button test (${label(getButtonEngine())})`,
+                buttons: [createQuickReply('Ping', 'ping'), createQuickReply('Menu', 'menu')],
+              }, { quoted: msg, forceButtons: true });
+            } else {
+              await sock.sendMessage(chat, { text: `🔘 Button system: *${label(getButtonEngine())}*\nReply mode: *${getReplyMode()}*\n\n• \`${prefix}button built-in\`\n• \`${prefix}button baileys\`\n• \`${prefix}button test\`\n• \`${prefix}button off\`` }, { quoted: msg });
+            }
+            break;
+          }
           case 'replymode': {
             if (!senderIsOwner) { await sock.sendMessage(chat, { text: '⛔ Owner only.' }, { quoted: msg }); break; }
             const modeArg = (rest[0] || '').toLowerCase();

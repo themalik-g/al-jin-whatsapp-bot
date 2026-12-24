@@ -84,8 +84,9 @@ const payload = {
   buttons: [createQuickReply('Ping', '.ping'), createLocationRequest('Share Location')],
 };
 
-// 3a. Default reply mode is plain text (buttons are opt-in): one text message, no relay.
-assert.strictEqual(getReplyMode(), 'text');
+// 3a. Default is buttons; in text mode: one text message, no relay.
+assert.strictEqual(getReplyMode(), 'buttons');
+setReplyMode('text');
 const textSock = makeSock();
 await sendInteractive(textSock, JID, payload);
 assert.strictEqual(textSock.relayCalls.length, 0);
