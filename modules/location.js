@@ -1,26 +1,16 @@
 // modules/location.js — location request + handler
-import { sendInteractive, createLocationRequest, newsletterContext } from '../lib/buttons.js';
+import { newsletterContext } from '../lib/buttons.js';
 import { digitsOf } from '../core/identity.js';
 
 export async function reqlocationCommand(sock, chat, msg) {
+  const text = '📍 *Location Request*\n\nTap *Send location* below, or use 📎 Attach → Location.\n\n_Provided by 𝐀𝐥-𝐉𝐢𝐧_';
   try {
-    // sendInteractive auto-registers a numbered fallback, so this works
-    // even when the send_location button doesn't render (or on own number)
-    await sendInteractive(
-      sock,
-      chat,
-      {
-        body: '📍 *Location Request*\n\nShare your location using the button, or just send your location manually (attachment → location).',
-        footer: 'Provided by 𝐀𝐥-𝐉𝐢𝐧',
-        buttons: [createLocationRequest('📍 Share Location')],
-      },
-      { quoted: msg, sender: msg.key.participant || msg.key.remoteJid }
-    );
+    await sock.sendMessage(chat, { text, contextInfo: newsletterContext() }, { quoted: msg });
+    // Baileys 7.3+ built-in location prompt (it carries no text of its own)
+    await sock.sendMessage(chat, { requestLocation: true }, { quoted: msg, channelCtx: false });
   } catch (e) {
-    await sock.sendMessage(chat, {
-      text: `⚠️ reqlocation failed: ${e.message}`,
-      contextInfo: newsletterContext(),
-    }, { quoted: msg }).catch(() => {});
+    console.error('[reqlocation]', e?.message || e);
+    await sock.sendMessage(chat, { text: '⚠️ The location button could not be sent. Use 📎 Attach → Location.' }, { quoted: msg }).catch(() => {});
   }
 }
 

@@ -115,6 +115,9 @@ const BRANCH =
 // BOT_NUMBER above is now the primary manual number.
 const HARDCODED_BOT_NUMBER = BOT_NUMBER;
 
+// Bun server: everything (install, runtime) runs with the same bun binary — no node / npm needed.
+const IS_BUN = !!process.versions.bun;
+
 const CLONE_TIMEOUT = 180_000;
 const INSTALL_TIMEOUT = 300_000;
 const LINK_WAIT_MS = 300_000;
@@ -340,6 +343,17 @@ function downloadZip(dir) {
   }
 }
 
+// True when node_modules is missing, or still holds a Baileys older than 7.3 (needed for buttons and Bun).
+function needsInstall(dir) {
+  if (!fs.existsSync(path.join(dir, 'node_modules'))) return true;
+  try {
+    const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'node_modules', '@whiskeysockets', 'baileys', 'package.json'), 'utf8'));
+    if (pkg.name !== '@whiskeysockets/baileys') return false;   // a fork you aliased on purpose stays
+    const [major, minor] = String(pkg.version).split('.').map(Number);
+    return major < 7 || (major === 7 && minor < 3);
+  } catch { return true; }
+}
+
 function installDeps(dir) {
   say(
     yellow(
@@ -350,7 +364,13 @@ function installDeps(dir) {
   // On Windows npm is npm.cmd, which cannot be spawned without a shell
   // (plain spawnSync('npm') fails there). Use a shell command string on Windows.
   const res =
-    process.platform === 'win32'
+    IS_BUN
+      ? spawnSync(process.execPath, ['install', '--production'], {
+          cwd: dir,
+          stdio: 'inherit',
+          timeout: INSTALL_TIMEOUT,
+        })
+      : process.platform === 'win32'
       ? spawnSync('npm install --omit=dev', {
           cwd: dir,
           stdio: 'inherit',
@@ -365,7 +385,7 @@ function installDeps(dir) {
 
   if (res.status !== 0) {
     throw new Error(
-      'npm install failed – see output above'
+      'dependency install failed – see output above'
     );
   }
 
@@ -825,6 +845,8 @@ function ensureWorker(root) {
     '--disable-warning=ExperimentalWarning',   // node:sqlite prints this once on Node 22
   ];
   if (process.env.WRAITH_V8_POOL_SIZE) args.push(`--v8-pool-size=${process.env.WRAITH_V8_POOL_SIZE}`);
+  // Bun is not V8: the heap / semi-space flags above are Node only.
+  if (IS_BUN) args.splice(0, args.length, '--expose-gc', ...(Number(maxOldSpace) <= 320 ? ['--smol'] : []));
   args.push(path.join(root, 'start.js'));
 
   const env = {
@@ -840,7 +862,7 @@ function ensureWorker(root) {
   };
 
   say(cyan(`starting Al-Jin runtime (heap ${maxOldSpace} MB)`));
-  const proc = spawn('node', args, { cwd: root, stdio: ['ignore', 'pipe', 'pipe', 'ipc'], env });
+  const proc = spawn(IS_BUN ? process.execPath : 'node', args, { cwd: root, stdio: ['ignore', 'pipe', 'pipe', 'ipc'], env });
   worker = proc;
 
   const route = (stream, dest) => {
@@ -1259,14 +1281,7 @@ async function restoreFromSessionId(root) {
     const root =
       repoRoot();
 
-    if (
-      !fs.existsSync(
-        path.join(
-          root,
-          'node_modules'
-        )
-      )
-    ) {
+    if (needsInstall(root)) {
       installDeps(root);
     }
 

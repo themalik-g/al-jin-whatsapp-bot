@@ -155,8 +155,8 @@ export async function updateCommand(sock, chat, msg) {
         if (depsChanged) {
             await send('📦 dependencies changed — installing (this may take a minute)…');
             const inst = await tryRun(
-                'npm',
-                ['install', '--omit=dev', '--no-audit', '--no-fund', '--loglevel=error'],
+                process.versions.bun ? process.execPath : 'npm',
+                process.versions.bun ? ['install', '--production'] : ['install', '--omit=dev', '--no-audit', '--no-fund', '--loglevel=error'],
                 { timeout: 300_000 }
             );
             if (!inst.ok) {
