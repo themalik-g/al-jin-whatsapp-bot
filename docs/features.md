@@ -121,3 +121,7 @@ Selection prompts (movie results, book lists, menus) can appear as a numbered te
 ## Utilities
 
 `.translate` `.weather` `.currency` `.crypto` `.wiki` `.speedtest` `.calc`
+
+## Chat themes
+
+`.wp` sets the colors and wallpaper that everyone in a group or private chat sees. All options are in the [command list](whatsapp-bot-commands.md#-chat-themes-and-profile-picture).

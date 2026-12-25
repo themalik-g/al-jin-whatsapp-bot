@@ -2,7 +2,7 @@
 
 <div align="center">
 
-<img src="assets/genie.svg" width="100%" alt="Al-Jin WhatsApp Bot: free, open-source, self-hosted WhatsApp Multi-Device bot on original Baileys v7.3.0 with nearly 400 commands"/>
+<img src="assets/genie.svg" width="100%" alt="Al-Jin WhatsApp Bot: free, open-source, self-hosted WhatsApp Multi-Device bot on original Baileys v7.3.0 with 437 unique commands"/>
 
 # Al-Jin: Free Open-Source WhatsApp Bot (Baileys 7.3.0, Pairing Code, Native Buttons)
 
@@ -11,19 +11,22 @@
 </p>
 
 
-**Working view-once on Baileys v7.3.0 · nearly 400 commands · deploys with a single file**
+**Working view-once on Baileys v7.3.0 · 437 commands (561 with aliases) · deploys with a single file**
 
-> **Exact library version:** `@whiskeysockets/baileys` **7.3.0** (original upstream, pinned in `package.json`, no fork) · Al-Jin **v2.6.0** · Node.js 22.13+
+> **Exact library version:** `@whiskeysockets/baileys` **7.3.0** (upstream release pinned in `package.json`, no fork, plus a small [chat theme patch](scripts/apply-chat-theme-patch.js)) · Al-Jin **v2.6.0** · Node.js 22.13+
 
 Anti-delete · anti-edit detection · view-once auto-send to DM · custom pairing code · native buttons · YouTube, movie, series and book downloaders · scheduling · group management · multi-session · one-command KataBump deploy · Quran and Islamic search
 
 <br/>
 
+[![Watch the video tutorial](https://img.shields.io/badge/YouTube-Watch_the_tutorial-ff0000?style=for-the-badge&logo=youtube&logoColor=white&labelColor=1b2140)](https://youtu.be/YeDNuSNzdPU?si=4I74g09q88bdbr87)
+[![Follow the WhatsApp channel](https://img.shields.io/badge/WhatsApp_Channel-Latest_updates-25d366?style=for-the-badge&logo=whatsapp&logoColor=white&labelColor=1b2140)](https://whatsapp.com/channel/0029VbDSqdOFy72BrpK1I40c)
+
 [![Message the developer on WhatsApp](https://img.shields.io/badge/WhatsApp-Message_@insaf.pk-25d366?style=for-the-badge&logo=whatsapp&logoColor=white&labelColor=1b2140)](https://wa.me/923257853673?text=Hi%2C%20I%20need%20help%20with%20Al-Jin)
 [![Documentation](https://img.shields.io/badge/Browse-Documentation-a78bfa?style=for-the-badge&logo=gitbook&logoColor=white&labelColor=1b2140)](docs/README.md)
 [![Light version](https://img.shields.io/badge/Low_RAM-Al--Jin_Lite-00f0ff?style=for-the-badge&logo=github&logoColor=white&labelColor=1b2140)](https://github.com/themalik-g/al-jin-lite)
 
-[![Version](https://img.shields.io/badge/version-2.5.0-00f0ff?style=flat-square&labelColor=1b2140)](https://github.com/themalik-g/al-jin-whatsapp-bot/releases)
+[![Version](https://img.shields.io/badge/version-2.6.0-00f0ff?style=flat-square&labelColor=1b2140)](https://github.com/themalik-g/al-jin-whatsapp-bot/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-00ff88?style=flat-square&labelColor=1b2140)](LICENSE)
 [![Node.js](https://img.shields.io/badge/node-22.13%2B-3c873a?style=flat-square&logo=nodedotjs&logoColor=white&labelColor=1b2140)](https://nodejs.org)
 [![Baileys](https://img.shields.io/badge/Baileys-7.3.0-25d366?style=flat-square&logo=whatsapp&logoColor=white&labelColor=1b2140)](https://github.com/WhiskeySockets/Baileys)
@@ -33,6 +36,7 @@ Anti-delete · anti-edit detection · view-once auto-send to DM · custom pairin
 
 <br/>
 
+**[Video tutorial](#video-tutorial)** &nbsp;•&nbsp;
 **[Deployment](#deployment)** &nbsp;•&nbsp;
 **[Built-in features](#built-in-features-no-custom-fork-needed)** &nbsp;•&nbsp;
 **[Features](#features-at-a-glance)** &nbsp;•&nbsp;
@@ -76,9 +80,43 @@ Free support, always. Not "free tier". Not "premium support plan". Free. Message
 
 <div align="center"><img src="assets/divider.svg" width="100%" alt=""/></div>
 
+<a name="command-count"></a>
+## 🔢 Command count
+
+| | Total |
+|---|---:|
+| Unique commands (aliases not counted) | **437** |
+| All command names (aliases included) | **561** |
+
+The 561 names are the 437 commands plus 124 aliases and shortcuts, including `.wp1` to `.wp10`. Numbered AI models (`.jin2`, `.jincreate2` …), translated names and your own aliases are not counted. 
+### Verify the count yourself
+
+**In WhatsApp:** send `.commandcount` to the bot. It replies with both totals.
+
+**On your computer** (needs Node.js, no `npm install`):
+
+```bash
+git clone https://github.com/themalik-g/al-jin-whatsapp-bot.git
+cd al-jin-whatsapp-bot
+node scripts/count-commands.js          # the two totals
+node scripts/count-commands.js --list   # every command, aliases joined with "="
+```
+
+Both read the files that run the commands ([`router.js`](router.js), [`modules/x-registry.js`](modules/x-registry.js) and the text effects in [`lib/ephoto360.js`](lib/ephoto360.js)), not the help menu. The counting rules are in [`lib/command-count.js`](lib/command-count.js). The totals change when commands are added or removed.
+
+<a name="video-tutorial"></a>
+## 🎥 Video tutorial and latest updates
+
+[![Al-Jin WhatsApp Bot video tutorial](https://img.youtube.com/vi/YeDNuSNzdPU/hqdefault.jpg)](https://youtu.be/YeDNuSNzdPU?si=4I74g09q88bdbr87)
+
+- ▶️ **Tutorial:** [watch on YouTube](https://youtu.be/YeDNuSNzdPU?si=4I74g09q88bdbr87)
+- 📢 **Latest updates:** [follow the Al-Jin WhatsApp channel](https://whatsapp.com/channel/0029VbDSqdOFy72BrpK1I40c)
+
+<div align="center"><img src="assets/divider.svg" width="100%" alt=""/></div>
+
 ## Overview
 
-**Al-Jin** is a free, open-source **WhatsApp bot** for Node.js 22.13+, built on the **original [Baileys](https://github.com/WhiskeySockets/Baileys) `v7.3.0`**, with no custom fork. It links to your account through **Linked Devices** with an 8-character pairing code (no QR scan) and runs on your own VPS, PC, phone or hosting panel. It ships with nearly 400 commands: media downloaders, message recovery, scheduling, group moderation, free AI chat, stickers, movies, books and Islamic tools.
+**Al-Jin** is a free, open-source **WhatsApp bot** for Node.js 22.13+, built on the **original [Baileys](https://github.com/WhiskeySockets/Baileys) `v7.3.0`**, with no custom fork. It links to your account through **Linked Devices** with an 8-character pairing code (no QR scan) and runs on your own VPS, PC, phone or hosting panel. It ships with 437 unique commands: media downloaders, message recovery, scheduling, group moderation, free AI chat, stickers, movies, books and Islamic tools.
 
 Its main strength is how easy it is to deploy: **one file, one command, one pairing code**, on every platform.
 
@@ -319,6 +357,7 @@ Stuck while deploying? Message the developer on WhatsApp. Support is free and ne
 
 | Area | Highlights | More |
 |---|---|---|
+| Chat themes | `.wp` sets the colors and wallpaper everyone in a chat sees | [Commands](docs/whatsapp-bot-commands.md#-chat-themes-and-profile-picture) |
 | Message recovery | Ghost (anti-delete, anti-edit), Peek (view-once), Lurk (status saver) | [Features](docs/features.md) |
 | Downloaders | YouTube, Instagram, TikTok, Facebook, X, Pinterest, Threads, Reddit, GitHub, MediaFire | [Features](docs/features.md#universal-downloader) |
 | Movies, series, books | `.movie` `.series` `.continue` `.book` | [Movies](docs/whatsapp-movie-series-downloader.md) · [Books](docs/book-downloader.md) |
@@ -369,7 +408,7 @@ Everything beyond this page lives in [`docs/`](docs/README.md).
 | Price | Free | Monthly fee | Free |
 | Data location | Your device | Provider's cloud | Your device |
 | Deployment | One file, one command | Sign-up and dashboard | Usually manual |
-| Baileys | Original v7.3.0, unmodified | n/a | Often a custom fork |
+| Baileys | Original v7.3.0 + small theme patch | n/a | Often a custom fork |
 | View-once on stock Baileys | One of the rare few | Rare even on forks | Fork required |
 | Anti-delete / anti-edit | Built in | Often paid | Varies |
 | View-once saver | Built in | Rare | Varies |

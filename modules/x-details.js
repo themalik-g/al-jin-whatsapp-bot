@@ -133,6 +133,7 @@ const EFFECT_ROWS = [
 ];
 
 const PLUGINS = [
+    ['song', '🎶 Song', 'Searches Spotify and sends the cover card plus the MP3. If that fails, uses .play.', ['.song <song or artist>']],
     ['spotify', '🎧 Spotify Song', 'Searches a song and sends the cover card plus the MP3. Falls back to a second API, then YouTube.', ['.spotify <song or artist>']],
     ['alexa', '🎵 Alexa Play', 'Plays a song from YouTube music as an MP3 with a cover card. Falls back to a second API, then .play.', ['.alexa <song name>']],
     ['remini', '✨ Photo Enhancer', 'Sharpens and enlarges a photo. Online AI first, built-in enhancer if it is down. Alias: enhance.', ['Reply to a photo: .remini', '.remini <image link>']],

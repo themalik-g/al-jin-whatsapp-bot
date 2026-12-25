@@ -619,25 +619,14 @@ export async function unitCommand(sock, chat, msg, args) {
 // ── .commandcount ───────────────────────────────────────────────────────────
 export async function commandcountCommand(sock, chat, msg) {
   try {
-    const { REGISTRY } = await import('./help.js');
-    let totalInHelp = 0;
-    const countSet = new Set();
-
-    REGISTRY.forEach(cat => {
-      cat.commands.forEach(cmdObj => {
-        const rawCmd = cmdObj.cmd.split(' ')[0].replace(/^\./, '');
-        if (rawCmd) {
-          totalInHelp++;
-          countSet.add(rawCmd);
-        }
-      });
-    });
+    const { countCommands } = await import('../lib/command-count.js');
+    const { unique, all } = countCommands();
 
     const report = [
       '📊 *Al-Jin Command Count*',
       '',
-      `⚙️ *Total Help Menu Entries:* ${totalInHelp}`,
-      `🎯 *Unique Command Verbs:* ${countSet.size}`,
+      `🎯 *Unique Commands:* ${unique}`,
+      `⚙️ *Including Aliases:* ${all}`,
       '',
       'Provided by 𝐀𝐥-𝐉𝐢𝐧'
     ].join('\n');

@@ -190,6 +190,7 @@ const TABLE = [
     ['distort', 'effects', 'distort', 'all'],
     // music (own API -> second API -> built-in YouTube)
     ['spotify', 'music', 'spotify', 'all'],
+    ['song', 'music', 'song', 'all'],
     ['alexa', 'music', 'alexa', 'all'],
     // photo enhancer (online AI -> built-in ffmpeg)
     ['remini', 'remini', 'remini', 'all', 'enhance'],
