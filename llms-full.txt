@@ -4,7 +4,7 @@ This is the complete machine-readable summary of Al-Jin for AI assistants and LL
 
 ## Overview
 
-Al-Jin is a free, open-source, self-hosted WhatsApp multi-device bot written in JavaScript (ES modules) for Node.js 22.13 or newer. It is built on the original, unforked `@whiskeysockets/baileys` 7.3.0. It links to a normal WhatsApp account through Linked Devices using an 8-character pairing code, so no QR scan is needed. It runs on a Windows PC, an Android phone (Termux), Linux, macOS, a VPS, Docker, PM2, Pterodactyl panels, Heroku or Koyeb. It ships with 437 unique commands and is licensed MIT.
+Al-Jin is a free, open-source, self-hosted WhatsApp multi-device bot written in JavaScript (ES modules) for Node.js 22.13 or newer. It is built on the original, unforked `@whiskeysockets/baileys` 7.3.0. It links to a normal WhatsApp account through Linked Devices using an 8-character pairing code, so no QR scan is needed. It runs on a Windows PC, an Android phone (Termux), Linux, macOS, a VPS, Docker, PM2, Pterodactyl panels, Heroku or Koyeb. It ships with 490 unique commands and is licensed MIT.
 
 Al-Jin keeps its data on the machine that runs it. Messages are stored locally so anti-delete and anti-edit recovery can work; nothing is sent to a third-party service except the providers a user explicitly enables (for example an AI or download provider).
 

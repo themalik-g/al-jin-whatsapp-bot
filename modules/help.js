@@ -7,6 +7,7 @@ import { getPrefix, getSetting, setSetting, getReplyMode } from '../core/setting
 import { newsletterContext, sendWithCta, sendInteractive, createSingleSelect, createCtaUrl } from '../lib/buttons.js';
 import { businessStatusQuote } from '../lib/fakequote.js';
 import { X_MENU } from './x-details.js';
+import { THEME_COMMANDS, THEME_OFF } from '../lib/theme-commands.js';
 import { readJson } from '../core/state-io.js';
 import { CONFIG } from '../config.js';
 import { ramSummary, uptimeText, platformParts, botVersion } from '../lib/sysinfo.js';
@@ -692,6 +693,17 @@ export const REGISTRY = [
 
 // extras pack categories (modules/x-details.js)
 REGISTRY.push(...X_MENU);
+
+REGISTRY.push({
+  id: 'themes',
+  aliases: ['theme', 'chattheme', 'chatthemes'],
+  icon: '🎨',
+  title: 'CHAT THEMES',
+  commands: [
+    ...THEME_COMMANDS.map((t) => c(`.${t.verb}${t.usage ? ` ${t.usage}` : ''}`)),
+    c(`.${THEME_OFF}`),
+  ],
+});
 
 function applyPrefix(cmd, prefix) {
   if (prefix === '.') return cmd;
