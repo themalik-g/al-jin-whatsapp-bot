@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { downloadContentFromMessage } from '@whiskeysockets/baileys';
 import { isOwner, ownerJid } from '../core/identity.js';
+import { resolveLidToPn } from '../core/jid-resolver.js';
 import { readJson, writeJsonAtomic } from '../core/state-io.js';
 import { inState } from '../core/paths.js';
 import { withTempFile } from '../lib/net.js';
@@ -145,27 +146,52 @@ async function listPending(sock, chat) {
   return null;
 }
 
+// Who may be removed by .kickall / .kickcc. In LID groups the participant id is NOT a phone number,
+// so the real number is looked up first. A member whose number is unknown is never removed:
+// they could be the owner, or outside the requested country.
+export async function kickTargets(sock, chat, msg, meta, code = '') {
+  const user = (j) => String(j || '').split('@')[0].split(':')[0];
+  const sender = msg.key.participant || msg.key.remoteJid;
+  const keep = new Set([sock.user?.id, sock.user?.lid, sender, meta.owner, meta.ownerPn, ownerJid()].map(user).filter(Boolean));
+  const targets = [];
+  let unknown = 0;
+  for (const p of meta.participants || []) {
+    if (p.admin != null) continue;
+    let pn = [p.phoneNumber, p.jid, p.id].find((j) => String(j || '').endsWith('@s.whatsapp.net'));
+    if (!pn && String(p.id).endsWith('@lid')) {
+      try { pn = (await resolveLidToPn(sock, p.id, chat))?.pn; } catch {}
+    }
+    const ids = [p.id, p.lid, p.jid, p.phoneNumber, pn].filter(Boolean);
+    if (ids.some((j) => keep.has(user(j)) || isOwner(j))) continue;
+    if (!String(pn || '').endsWith('@s.whatsapp.net')) { unknown++; continue; }
+    if (code && !user(pn).startsWith(code)) continue;
+    targets.push(p.id);
+  }
+  return { targets, unknown };
+}
+
+async function removeInBatches(sock, chat, targets) {
+  let removed = 0;
+  for (let i = 0; i < targets.length; i += 10) {
+    try {
+      const res = await sock.groupParticipantsUpdate(chat, targets.slice(i, i + 10), 'remove');
+      removed += (res || []).filter((r) => r.status === '200').length;
+    } catch (e) { console.error('[kick]', e?.message || e); }
+  }
+  return removed;
+}
+
+const skippedNote = (n) => (n ? `\n\n⚠️ Left ${n} member${n !== 1 ? 's' : ''} alone: WhatsApp has not shared their number.` : '');
+
 export async function kickallCommand(sock, chat, msg, args) {
   if (!isGroup(chat)) return sock.sendMessage(chat, { text: '❌ Group only.' }, { quoted: msg });
   if (ownerOnly(sock, chat, msg)) return;
   try {
     const meta = await sock.groupMetadata(chat);
-    const botJid = sock.user.id.split(':')[0] + '@s.whatsapp.net';
-    const protectedJids = new Set([botJid, meta.owner, ownerJid()].filter(Boolean));
-    const targets = meta.participants
-      .filter((p) => !protectedJids.has(p.id) && p.admin == null)
-      .map((p) => p.id);
-    if (!targets.length) return sock.sendMessage(chat, { text: '❌ No members to remove.' }, { quoted: msg });
-
-    let removed = 0;
-    for (let i = 0; i < targets.length; i += 10) {
-      const batch = targets.slice(i, i + 10);
-      try {
-        const res = await sock.groupParticipantsUpdate(chat, batch, 'remove');
-        removed += (res || []).filter((r) => r.status === '200').length;
-      } catch {}
-    }
-    await sock.sendMessage(chat, { text: `✅ Removed *${removed}* member${removed !== 1 ? 's' : ''}.` }, { quoted: msg });
+    const { targets, unknown } = await kickTargets(sock, chat, msg, meta);
+    if (!targets.length) return sock.sendMessage(chat, { text: `❌ No members to remove.${skippedNote(unknown)}` }, { quoted: msg });
+    const removed = await removeInBatches(sock, chat, targets);
+    await sock.sendMessage(chat, { text: `✅ Removed *${removed}* member${removed !== 1 ? 's' : ''}.${skippedNote(unknown)}` }, { quoted: msg });
   } catch (e) {
     await sock.sendMessage(chat, { text: `⚠️ kickall failed: ${e.message}` }, { quoted: msg }).catch(() => {});
   }
@@ -179,25 +205,10 @@ export async function kickccCommand(sock, chat, msg, args) {
     if (!code) return sock.sendMessage(chat, { text: '❌ Provide a country code. Example: `.kickcc 92` for Pakistan.' }, { quoted: msg });
 
     const meta = await sock.groupMetadata(chat);
-    const botJid = sock.user.id.split(':')[0] + '@s.whatsapp.net';
-    const protectedJids = new Set([botJid, meta.owner, ownerJid()].filter(Boolean));
-    const targets = meta.participants
-      .filter((p) => {
-        const digits = p.id.split('@')[0].replace(/\D/g, '');
-        return digits.startsWith(code) && !protectedJids.has(p.id) && p.admin == null;
-      })
-      .map((p) => p.id);
-    if (!targets.length) return sock.sendMessage(chat, { text: `❌ No members with country code +${code}.` }, { quoted: msg });
-
-    let removed = 0;
-    for (let i = 0; i < targets.length; i += 10) {
-      const batch = targets.slice(i, i + 10);
-      try {
-        const res = await sock.groupParticipantsUpdate(chat, batch, 'remove');
-        removed += (res || []).filter((r) => r.status === '200').length;
-      } catch {}
-    }
-    await sock.sendMessage(chat, { text: `✅ Removed *${removed}* member${removed !== 1 ? 's' : ''} with code +${code}.` }, { quoted: msg });
+    const { targets, unknown } = await kickTargets(sock, chat, msg, meta, code);
+    if (!targets.length) return sock.sendMessage(chat, { text: `❌ No members with country code +${code}.${skippedNote(unknown)}` }, { quoted: msg });
+    const removed = await removeInBatches(sock, chat, targets);
+    await sock.sendMessage(chat, { text: `✅ Removed *${removed}* member${removed !== 1 ? 's' : ''} with code +${code}.${skippedNote(unknown)}` }, { quoted: msg });
   } catch (e) {
     await sock.sendMessage(chat, { text: `⚠️ kickcc failed: ${e.message}` }, { quoted: msg }).catch(() => {});
   }

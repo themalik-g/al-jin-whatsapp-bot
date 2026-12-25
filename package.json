@@ -70,5 +70,13 @@
   },
   "optionalDependencies": {
     "audio-decode": "^3.0.0"
-  }
+  },
+  "trustedDependencies": [
+    "@whiskeysockets/baileys",
+    "ffmpeg-static",
+    "ffprobe-static",
+    "protobufjs",
+    "tesseract.js",
+    "ytdlp-nodejs"
+  ]
 }
