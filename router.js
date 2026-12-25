@@ -26,6 +26,7 @@ import { EMOJIS, getCommandCategoryEmoji, reactMsg } from './lib/reaction-helper
 // extras pack (modules/x-*.js)
 import { onMessage as xOnMessage, resolveAlias as xResolveAlias } from './modules/x-hooks.js';
 import { commandInput } from './lib/i18n.js';
+import { THEME_COMMANDS, THEME_OFF } from './lib/theme-commands.js';
 import { hasExtra as xHasExtra, runExtra as xRunExtra } from './modules/x-registry.js';
 
 // ─────────────────────────────────────────────
@@ -631,6 +632,19 @@ export async function dispatch(sock, update, sessionId = 'main') {
           console.error('[extras]', verb, e);
           await reactMsg(sock, chat, msg.key, EMOJIS.FAILED);
           try { await sock.sendMessage(chat, { text: `⚠️ *command failed*\n\n\`${verb}\` — ${e.message}` }, { quoted: msg }); } catch {}
+        }
+        continue;
+      }
+
+      const themeCmd = THEME_COMMANDS.find((c) => c.verb === verb);
+      if (themeCmd || verb === THEME_OFF) {
+        try {
+          // wpCommand reports its own errors to the chat
+          if (themeCmd) await wpCommand(csock, chat, msg, [...themeCmd.args, ...(themeCmd.usage ? rest : [])]);
+          else await wpCommand(csock, chat, msg, [], 'reset');
+        } catch (e) {
+          console.error('[theme]', verb, e);
+          try { await sock.sendMessage(chat, { text: `❌ ${verb}: ${e.message}` }, { quoted: msg }); } catch {}
         }
         continue;
       }

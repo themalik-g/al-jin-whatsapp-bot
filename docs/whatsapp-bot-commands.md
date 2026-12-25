@@ -262,15 +262,83 @@ A chat theme changes what **everyone** in the chat sees. In groups only admins (
 |---|---|
 | `.wp` | Show the theme menu with all names |
 | `.wp1` ... `.wp10` | Set a preset wallpaper |
+| `.wp <preset name>` | Same presets by name, e.g. `.wp deep space` |
 | `.wp` (reply image) | Set the replied photo as the wallpaper |
-| `.wp color <name>` | Set the chat colors, e.g. `.wp color Royal-Blue` |
+| `.wp color <name>` (or `colour`) | Set the chat colors, e.g. `.wp color Royal-Blue`. The name alone works too: `.wp royal blue` |
 | `.wp solid <#hex> [#dark-hex]` | One-color wallpaper, optionally another color for dark mode |
 | `.wp stock <name>` | WhatsApp's own picture, e.g. `.wp stock sunset` |
 | `.wp anim <name>` | `gradient`, `iridescent`, `aurora` or `lavaLamp` |
 | `.reset wp` / `.resetwp` | Remove the theme |
 | `.dp` (reply image) | Set the replied photo as the profile picture |
 
+**Presets:** Aesthetic Mountain, Neon Cyberpunk, Nature Forest, Starry Galaxy, Sunset Beach, Dark Minimalist, Deep Space, Neon Waves, Forest Fog, Abstract Gradient.
+
+**Colors:** Default, WhatsApp-Green, Royal-Blue, Pearl-Indigo, Dark-Cerulean, Tyrian-Purple, Dune-Mono, Sunset-Orange, Charcoal-Green, Merino-Teal, Persian-Plum, Brown, Cream, Emerald, Lemon, Lime, Pink, Red, Sunrise-Orange, Warm-Yellow.
+
+**Stock:** sunset, copper_blue, neon_dusk, fresh_rose, orange, morning, peach, bloom, dusk, laser, violet, leak, lilac, night, space, blue_gray, muk, late_night.
+
 WhatsApp Web does not show themes, and accounts without shared themes keep their old look.
+
+### One command per theme
+
+Each option also has its own command. If one fails, the bot replies with the step that failed and the error. A theme that the server accepts can still be ignored by a phone, which sends no error.
+
+| Command | Sets |
+|---|---|
+| `.presetaestheticmountain` | Aesthetic Mountain photo wallpaper |
+| `.presetneoncyberpunk` | Neon Cyberpunk photo wallpaper |
+| `.presetnatureforest` | Nature Forest photo wallpaper |
+| `.presetstarrygalaxy` | Starry Galaxy photo wallpaper |
+| `.presetsunsetbeach` | Sunset Beach photo wallpaper |
+| `.presetdarkminimalist` | Dark Minimalist photo wallpaper |
+| `.presetdeepspace` | Deep Space photo wallpaper |
+| `.presetneonwaves` | Neon Waves photo wallpaper |
+| `.presetforestfog` | Forest Fog photo wallpaper |
+| `.presetabstractgradient` | Abstract Gradient photo wallpaper |
+| `.themedefault` | Default chat colors |
+| `.themewhatsappgreen` | WhatsApp-Green chat colors |
+| `.themeroyalblue` | Royal-Blue chat colors |
+| `.themepearlindigo` | Pearl-Indigo chat colors |
+| `.themedarkcerulean` | Dark-Cerulean chat colors |
+| `.themetyrianpurple` | Tyrian-Purple chat colors |
+| `.themedunemono` | Dune-Mono chat colors |
+| `.themesunsetorange` | Sunset-Orange chat colors |
+| `.themecharcoalgreen` | Charcoal-Green chat colors |
+| `.thememerinoteal` | Merino-Teal chat colors |
+| `.themepersianplum` | Persian-Plum chat colors |
+| `.themebrown` | Brown chat colors |
+| `.themecream` | Cream chat colors |
+| `.themeemerald` | Emerald chat colors |
+| `.themelemon` | Lemon chat colors |
+| `.themelime` | Lime chat colors |
+| `.themepink` | Pink chat colors |
+| `.themered` | Red chat colors |
+| `.themesunriseorange` | Sunrise-Orange chat colors |
+| `.themewarmyellow` | Warm-Yellow chat colors |
+| `.wallsunset` | WhatsApp sunset wallpaper |
+| `.wallcopperblue` | WhatsApp copper_blue wallpaper |
+| `.wallneondusk` | WhatsApp neon_dusk wallpaper |
+| `.wallfreshrose` | WhatsApp fresh_rose wallpaper |
+| `.wallorange` | WhatsApp orange wallpaper |
+| `.wallmorning` | WhatsApp morning wallpaper |
+| `.wallpeach` | WhatsApp peach wallpaper |
+| `.wallbloom` | WhatsApp bloom wallpaper |
+| `.walldusk` | WhatsApp dusk wallpaper |
+| `.walllaser` | WhatsApp laser wallpaper |
+| `.wallviolet` | WhatsApp violet wallpaper |
+| `.wallleak` | WhatsApp leak wallpaper |
+| `.walllilac` | WhatsApp lilac wallpaper |
+| `.wallnight` | WhatsApp night wallpaper |
+| `.wallspace` | WhatsApp space wallpaper |
+| `.wallbluegray` | WhatsApp blue_gray wallpaper |
+| `.wallmuk` | WhatsApp muk wallpaper |
+| `.walllatenight` | WhatsApp late_night wallpaper |
+| `.livegradient` | Animated gradient wallpaper |
+| `.liveiridescent` | Animated iridescent wallpaper |
+| `.liveaurora` | Animated aurora wallpaper |
+| `.livelavalamp` | Animated lavaLamp wallpaper |
+| `.solidwall <#hex> [#dark]` | One-color wallpaper |
+| `.themeoff` | Removes the theme |
 
 ---
 

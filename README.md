@@ -2,7 +2,7 @@
 
 <div align="center">
 
-<img src="assets/genie.svg" width="100%" alt="Al-Jin WhatsApp Bot: free, open-source, self-hosted WhatsApp Multi-Device bot on original Baileys v7.3.0 with 437 unique commands"/>
+<img src="assets/genie.svg" width="100%" alt="Al-Jin WhatsApp Bot: free, open-source, self-hosted WhatsApp Multi-Device bot on original Baileys v7.3.0 with 490 unique commands"/>
 
 # Al-Jin: Free Open-Source WhatsApp Bot (Baileys 7.3.0, Pairing Code, Native Buttons)
 
@@ -11,7 +11,7 @@
 </p>
 
 
-**Working view-once on Baileys v7.3.0 · 437 commands (561 with aliases) · deploys with a single file**
+**Working view-once on Baileys v7.3.0 · 490 commands (615 with aliases) · deploys with a single file**
 
 > **Exact library version:** `@whiskeysockets/baileys` **7.3.0** (upstream release pinned in `package.json`, no fork, plus a small [chat theme patch](scripts/apply-chat-theme-patch.js)) · Al-Jin **v2.6.0** · Node.js 22.13+
 
@@ -85,10 +85,10 @@ Free support, always. Not "free tier". Not "premium support plan". Free. Message
 
 | | Total |
 |---|---:|
-| Unique commands (aliases not counted) | **437** |
-| All command names (aliases included) | **561** |
+| Unique commands (aliases not counted) | **490** |
+| All command names (aliases included) | **615** |
 
-The 561 names are the 437 commands plus 124 aliases and shortcuts, including `.wp1` to `.wp10`. Numbered AI models (`.jin2`, `.jincreate2` …), translated names and your own aliases are not counted. 
+The 615 names are the 490 commands plus 125 aliases and shortcuts, including `.wp1` to `.wp10`. The 490 include **53 chat theme commands** (10 photo presets, 20 colors, 18 stock and 4 animated wallpapers, 1 one-color wallpaper), one for each option of `.wp`. Numbered AI models (`.jin2`, `.jincreate2` …), translated names and your own aliases are not counted. 
 ### Verify the count yourself
 
 **In WhatsApp:** send `.commandcount` to the bot. It replies with both totals.
@@ -116,7 +116,7 @@ Both read the files that run the commands ([`router.js`](router.js), [`modules/x
 
 ## Overview
 
-**Al-Jin** is a free, open-source **WhatsApp bot** for Node.js 22.13+, built on the **original [Baileys](https://github.com/WhiskeySockets/Baileys) `v7.3.0`**, with no custom fork. It links to your account through **Linked Devices** with an 8-character pairing code (no QR scan) and runs on your own VPS, PC, phone or hosting panel. It ships with 437 unique commands: media downloaders, message recovery, scheduling, group moderation, free AI chat, stickers, movies, books and Islamic tools.
+**Al-Jin** is a free, open-source **WhatsApp bot** for Node.js 22.13+, built on the **original [Baileys](https://github.com/WhiskeySockets/Baileys) `v7.3.0`**, with no custom fork. It links to your account through **Linked Devices** with an 8-character pairing code (no QR scan) and runs on your own VPS, PC, phone or hosting panel. It ships with 490 unique commands: media downloaders, message recovery, scheduling, group moderation, free AI chat, stickers, movies, books and Islamic tools.
 
 Its main strength is how easy it is to deploy: **one file, one command, one pairing code**, on every platform.
 
