@@ -1,0 +1,7 @@
+[
+{
+  "directory": "/home/antigravity/al-jin-android/app/.cxx/Debug/2s4k1c2d/arm64-v8a",
+  "command": "/opt/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/clang --target=aarch64-none-linux-android26 --sysroot=/opt/android-sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dpty_bridge_EXPORTS -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -fno-limit-debug-info  -fPIC -o CMakeFiles/pty_bridge.dir/pty_bridge.c.o -c /home/antigravity/al-jin-android/app/src/main/cpp/pty_bridge.c",
+  "file": "/home/antigravity/al-jin-android/app/src/main/cpp/pty_bridge.c"
+}
+]

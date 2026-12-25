@@ -1,0 +1,428 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.aljin.whatsapp"
+4    android:versionCode="1"
+5    android:versionName="1.0.0-lite" >
+6
+7    <uses-sdk
+8        android:minSdkVersion="26"
+9        android:targetSdkVersion="35" />
+10
+11    <uses-permission android:name="android.permission.INTERNET" />
+11-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:5:5-67
+11-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:5:22-64
+12    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+12-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:6:5-79
+12-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:6:22-76
+13    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+13-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:7:5-76
+13-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:7:22-73
+14    <uses-permission android:name="android.permission.WAKE_LOCK" />
+14-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:8:5-68
+14-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:8:22-65
+15    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+15-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:9:5-77
+15-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:9:22-74
+16    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+16-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:10:5-87
+16-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:10:22-84
+17    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+17-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:11:5-89
+17-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:11:22-86
+18    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+18-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:12:5-77
+18-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:12:22-74
+19    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+19-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:13:5-81
+19-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:13:22-78
+20    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+20-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:14:5-95
+20-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:14:22-92
+21    <uses-permission android:name="android.permission.VIBRATE" />
+21-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:15:5-66
+21-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:15:22-63
+22
+23    <permission
+23-->[androidx.core:core:1.13.1] /home/antigravity/.gradle/caches/8.8/transforms/7b3162235a1be85d038e86896259a201/transformed/core-1.13.1/AndroidManifest.xml:22:5-24:47
+24        android:name="com.aljin.whatsapp.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+24-->[androidx.core:core:1.13.1] /home/antigravity/.gradle/caches/8.8/transforms/7b3162235a1be85d038e86896259a201/transformed/core-1.13.1/AndroidManifest.xml:23:9-81
+25        android:protectionLevel="signature" />
+25-->[androidx.core:core:1.13.1] /home/antigravity/.gradle/caches/8.8/transforms/7b3162235a1be85d038e86896259a201/transformed/core-1.13.1/AndroidManifest.xml:24:9-44
+26
+27    <uses-permission android:name="com.aljin.whatsapp.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+27-->[androidx.core:core:1.13.1] /home/antigravity/.gradle/caches/8.8/transforms/7b3162235a1be85d038e86896259a201/transformed/core-1.13.1/AndroidManifest.xml:26:5-97
+27-->[androidx.core:core:1.13.1] /home/antigravity/.gradle/caches/8.8/transforms/7b3162235a1be85d038e86896259a201/transformed/core-1.13.1/AndroidManifest.xml:26:22-94
+28    <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
+28-->[dev.rikka.shizuku:provider:13.1.5] /home/antigravity/.gradle/caches/8.8/transforms/1e7719ec960556a58379b2dead13a8f9/transformed/provider-13.1.5/AndroidManifest.xml:8:5-78
+28-->[dev.rikka.shizuku:provider:13.1.5] /home/antigravity/.gradle/caches/8.8/transforms/1e7719ec960556a58379b2dead13a8f9/transformed/provider-13.1.5/AndroidManifest.xml:8:22-75
+29
+30    <application
+30-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:17:5-67:19
+31        android:name="com.aljin.whatsapp.AlJinApp"
+31-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:18:9-33
+32        android:allowBackup="false"
+32-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:19:9-36
+33        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+33-->[androidx.core:core:1.13.1] /home/antigravity/.gradle/caches/8.8/transforms/7b3162235a1be85d038e86896259a201/transformed/core-1.13.1/AndroidManifest.xml:28:18-86
+34        android:debuggable="true"
+35        android:extractNativeLibs="true"
+35-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:20:9-41
+36        android:icon="@android:drawable/sym_def_app_icon"
+36-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:21:9-58
+37        android:label="Al-Jin WhatsApp"
+37-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:22:9-40
+38        android:supportsRtl="true"
+38-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:23:9-35
+39        android:theme="@style/Theme.AlJin"
+39-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:24:9-43
+40        android:usesCleartextTraffic="true" >
+40-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:25:9-44
+41        <activity
+41-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:28:9-37:20
+42            android:name="com.aljin.whatsapp.MainActivity"
+42-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:29:13-41
+43            android:exported="true"
+43-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:30:13-36
+44            android:launchMode="singleTop"
+44-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:31:13-43
+45            android:windowSoftInputMode="adjustResize" >
+45-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:32:13-55
+46            <intent-filter>
+46-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:33:13-36:29
+47                <action android:name="android.intent.action.MAIN" />
+47-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:34:17-69
+47-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:34:25-66
+48
+49                <category android:name="android.intent.category.LAUNCHER" />
+49-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:35:17-77
+49-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:35:27-74
+50            </intent-filter>
+51        </activity>
+52
+53        <service
+53-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:39:9-47:19
+54            android:name="com.aljin.whatsapp.service.AlJinForegroundService"
+54-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:40:13-59
+55            android:enabled="true"
+55-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:41:13-35
+56            android:exported="false"
+56-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:42:13-37
+57            android:foregroundServiceType="dataSync|specialUse" >
+57-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:43:13-64
+58            <property
+58-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:44:13-46:100
+59                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+59-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:45:17-76
+60                android:value="Persistent local WhatsApp companion bot socket and shell runtime" />
+60-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:46:17-97
+61        </service>
+62
+63        <receiver
+63-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:49:9-57:20
+64            android:name="com.aljin.whatsapp.service.BootReceiver"
+64-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:50:13-49
+65            android:enabled="true"
+65-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:51:13-35
+66            android:exported="true" >
+66-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:52:13-36
+67            <intent-filter>
+67-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:53:13-56:29
+68                <action android:name="android.intent.action.BOOT_COMPLETED" />
+68-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:54:17-79
+68-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:54:25-76
+69                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+69-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:55:17-84
+69-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:55:25-81
+70            </intent-filter>
+71        </receiver>
+72
+73        <provider
+74            android:name="rikka.shizuku.ShizukuProvider"
+74-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:60:13-57
+75            android:authorities="com.aljin.whatsapp.shizuku"
+75-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:61:13-59
+76            android:enabled="true"
+76-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:62:13-35
+77            android:exported="true"
+77-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:63:13-36
+78            android:multiprocess="false"
+78-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:64:13-41
+79            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+79-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:65:13-79
+80        <provider
+80-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:29:9-37:20
+81            android:name="androidx.startup.InitializationProvider"
+81-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:30:13-67
+82            android:authorities="com.aljin.whatsapp.androidx-startup"
+82-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:31:13-68
+83            android:exported="false" >
+83-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:32:13-37
+84            <meta-data
+84-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:34:13-36:52
+85                android:name="androidx.work.WorkManagerInitializer"
+85-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:35:17-68
+86                android:value="androidx.startup" />
+86-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:36:17-49
+87            <meta-data
+87-->[androidx.emoji2:emoji2:1.3.0] /home/antigravity/.gradle/caches/8.8/transforms/288d8df56e536b193bb726044a4a846c/transformed/emoji2-1.3.0/AndroidManifest.xml:29:13-31:52
+88                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+88-->[androidx.emoji2:emoji2:1.3.0] /home/antigravity/.gradle/caches/8.8/transforms/288d8df56e536b193bb726044a4a846c/transformed/emoji2-1.3.0/AndroidManifest.xml:30:17-75
+89                android:value="androidx.startup" />
+89-->[androidx.emoji2:emoji2:1.3.0] /home/antigravity/.gradle/caches/8.8/transforms/288d8df56e536b193bb726044a4a846c/transformed/emoji2-1.3.0/AndroidManifest.xml:31:17-49
+90            <meta-data
+90-->[androidx.lifecycle:lifecycle-process:2.8.6] /home/antigravity/.gradle/caches/8.8/transforms/5a317fe62a76102b84a4c6d8d40226d6/transformed/lifecycle-process-2.8.6/AndroidManifest.xml:29:13-31:52
+91                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+91-->[androidx.lifecycle:lifecycle-process:2.8.6] /home/antigravity/.gradle/caches/8.8/transforms/5a317fe62a76102b84a4c6d8d40226d6/transformed/lifecycle-process-2.8.6/AndroidManifest.xml:30:17-78
+92                android:value="androidx.startup" />
+92-->[androidx.lifecycle:lifecycle-process:2.8.6] /home/antigravity/.gradle/caches/8.8/transforms/5a317fe62a76102b84a4c6d8d40226d6/transformed/lifecycle-process-2.8.6/AndroidManifest.xml:31:17-49
+93            <meta-data
+93-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/antigravity/.gradle/caches/8.8/transforms/2af3726393c45b0899fde7f99f34098d/transformed/profileinstaller-1.3.1/AndroidManifest.xml:29:13-31:52
+94                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+94-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/antigravity/.gradle/caches/8.8/transforms/2af3726393c45b0899fde7f99f34098d/transformed/profileinstaller-1.3.1/AndroidManifest.xml:30:17-85
+95                android:value="androidx.startup" />
+95-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/antigravity/.gradle/caches/8.8/transforms/2af3726393c45b0899fde7f99f34098d/transformed/profileinstaller-1.3.1/AndroidManifest.xml:31:17-49
+96        </provider>
+97
+98        <service
+98-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:39:9-45:35
+99            android:name="androidx.work.impl.background.systemalarm.SystemAlarmService"
+99-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:40:13-88
+100            android:directBootAware="false"
+100-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:41:13-44
+101            android:enabled="@bool/enable_system_alarm_service_default"
+101-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:42:13-72
+102            android:exported="false" />
+102-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:43:13-37
+103        <service
+103-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:46:9-52:35
+104            android:name="androidx.work.impl.background.systemjob.SystemJobService"
+104-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:47:13-84
+105            android:directBootAware="false"
+105-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:48:13-44
+106            android:enabled="@bool/enable_system_job_service_default"
+106-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:49:13-70
+107            android:exported="true"
+107-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:50:13-36
+108            android:permission="android.permission.BIND_JOB_SERVICE" />
+108-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:51:13-69
+109        <service
+109-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:53:9-59:35
+110            android:name="androidx.work.impl.foreground.SystemForegroundService"
+110-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:54:13-81
+111            android:directBootAware="false"
+111-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:55:13-44
+112            android:enabled="@bool/enable_system_foreground_service_default"
+112-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:56:13-77
+113            android:exported="false" />
+113-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:57:13-37
+114
+115        <receiver
+115-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:61:9-66:35
+116            android:name="androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver"
+116-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:62:13-88
+117            android:directBootAware="false"
+117-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:63:13-44
+118            android:enabled="true"
+118-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:64:13-35
+119            android:exported="false" />
+119-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:65:13-37
+120        <receiver
+120-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:67:9-77:20
+121            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryChargingProxy"
+121-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:68:13-106
+122            android:directBootAware="false"
+122-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:69:13-44
+123            android:enabled="false"
+123-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:70:13-36
+124            android:exported="false" >
+124-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:71:13-37
+125            <intent-filter>
+125-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:73:13-76:29
+126                <action android:name="android.intent.action.ACTION_POWER_CONNECTED" />
+126-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:74:17-87
+126-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:74:25-84
+127                <action android:name="android.intent.action.ACTION_POWER_DISCONNECTED" />
+127-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:75:17-90
+127-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:75:25-87
+128            </intent-filter>
+129        </receiver>
+130        <receiver
+130-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:78:9-88:20
+131            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryNotLowProxy"
+131-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:79:13-104
+132            android:directBootAware="false"
+132-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:80:13-44
+133            android:enabled="false"
+133-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:81:13-36
+134            android:exported="false" >
+134-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:82:13-37
+135            <intent-filter>
+135-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:84:13-87:29
+136                <action android:name="android.intent.action.BATTERY_OKAY" />
+136-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:85:17-77
+136-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:85:25-74
+137                <action android:name="android.intent.action.BATTERY_LOW" />
+137-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:86:17-76
+137-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:86:25-73
+138            </intent-filter>
+139        </receiver>
+140        <receiver
+140-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:89:9-99:20
+141            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$StorageNotLowProxy"
+141-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:90:13-104
+142            android:directBootAware="false"
+142-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:91:13-44
+143            android:enabled="false"
+143-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:92:13-36
+144            android:exported="false" >
+144-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:93:13-37
+145            <intent-filter>
+145-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:95:13-98:29
+146                <action android:name="android.intent.action.DEVICE_STORAGE_LOW" />
+146-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:96:17-83
+146-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:96:25-80
+147                <action android:name="android.intent.action.DEVICE_STORAGE_OK" />
+147-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:97:17-82
+147-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:97:25-79
+148            </intent-filter>
+149        </receiver>
+150        <receiver
+150-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:100:9-109:20
+151            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$NetworkStateProxy"
+151-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:101:13-103
+152            android:directBootAware="false"
+152-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:102:13-44
+153            android:enabled="false"
+153-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:103:13-36
+154            android:exported="false" >
+154-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:104:13-37
+155            <intent-filter>
+155-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:106:13-108:29
+156                <action android:name="android.net.conn.CONNECTIVITY_CHANGE" />
+156-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:107:17-79
+156-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:107:25-76
+157            </intent-filter>
+158        </receiver>
+159        <receiver
+159-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:110:9-121:20
+160            android:name="androidx.work.impl.background.systemalarm.RescheduleReceiver"
+160-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:111:13-88
+161            android:directBootAware="false"
+161-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:112:13-44
+162            android:enabled="false"
+162-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:113:13-36
+163            android:exported="false" >
+163-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:114:13-37
+164            <intent-filter>
+164-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:116:13-120:29
+165                <action android:name="android.intent.action.BOOT_COMPLETED" />
+165-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:54:17-79
+165-->/home/antigravity/al-jin-android/app/src/main/AndroidManifest.xml:54:25-76
+166                <action android:name="android.intent.action.TIME_SET" />
+166-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:118:17-73
+166-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:118:25-70
+167                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+167-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:119:17-81
+167-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:119:25-78
+168            </intent-filter>
+169        </receiver>
+170        <receiver
+170-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:122:9-131:20
+171            android:name="androidx.work.impl.background.systemalarm.ConstraintProxyUpdateReceiver"
+171-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:123:13-99
+172            android:directBootAware="false"
+172-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:124:13-44
+173            android:enabled="@bool/enable_system_alarm_service_default"
+173-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:125:13-72
+174            android:exported="false" >
+174-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:126:13-37
+175            <intent-filter>
+175-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:128:13-130:29
+176                <action android:name="androidx.work.impl.background.systemalarm.UpdateProxies" />
+176-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:129:17-98
+176-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:129:25-95
+177            </intent-filter>
+178        </receiver>
+179        <receiver
+179-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:132:9-142:20
+180            android:name="androidx.work.impl.diagnostics.DiagnosticsReceiver"
+180-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:133:13-78
+181            android:directBootAware="false"
+181-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:134:13-44
+182            android:enabled="true"
+182-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:135:13-35
+183            android:exported="true"
+183-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:136:13-36
+184            android:permission="android.permission.DUMP" >
+184-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:137:13-57
+185            <intent-filter>
+185-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:139:13-141:29
+186                <action android:name="androidx.work.diagnostics.REQUEST_DIAGNOSTICS" />
+186-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:140:17-88
+186-->[androidx.work:work-runtime:2.9.1] /home/antigravity/.gradle/caches/8.8/transforms/73fef50f9f3ac9dad2a1ffcb833be700/transformed/work-runtime-2.9.1/AndroidManifest.xml:140:25-85
+187            </intent-filter>
+188        </receiver>
+189
+190        <activity
+190-->[androidx.compose.ui:ui-tooling-android:1.7.5] /home/antigravity/.gradle/caches/8.8/transforms/7b79756fcd68984e3fa9063cebaf855f/transformed/ui-tooling-release/AndroidManifest.xml:23:9-25:39
+191            android:name="androidx.compose.ui.tooling.PreviewActivity"
+191-->[androidx.compose.ui:ui-tooling-android:1.7.5] /home/antigravity/.gradle/caches/8.8/transforms/7b79756fcd68984e3fa9063cebaf855f/transformed/ui-tooling-release/AndroidManifest.xml:24:13-71
+192            android:exported="true" />
+192-->[androidx.compose.ui:ui-tooling-android:1.7.5] /home/antigravity/.gradle/caches/8.8/transforms/7b79756fcd68984e3fa9063cebaf855f/transformed/ui-tooling-release/AndroidManifest.xml:25:13-36
+193
+194        <service
+194-->[androidx.room:room-runtime:2.6.1] /home/antigravity/.gradle/caches/8.8/transforms/0ab7ba56007cfb09a4489b3203d0b65b/transformed/room-runtime-2.6.1/AndroidManifest.xml:24:9-28:63
+195            android:name="androidx.room.MultiInstanceInvalidationService"
+195-->[androidx.room:room-runtime:2.6.1] /home/antigravity/.gradle/caches/8.8/transforms/0ab7ba56007cfb09a4489b3203d0b65b/transformed/room-runtime-2.6.1/AndroidManifest.xml:25:13-74
+196            android:directBootAware="true"
+196-->[androidx.room:room-runtime:2.6.1] /home/antigravity/.gradle/caches/8.8/transforms/0ab7ba56007cfb09a4489b3203d0b65b/transformed/room-runtime-2.6.1/AndroidManifest.xml:26:13-43
+197            android:exported="false" />
+197-->[androidx.room:room-runtime:2.6.1] /home/antigravity/.gradle/caches/8.8/transforms/0ab7ba56007cfb09a4489b3203d0b65b/transformed/room-runtime-2.6.1/AndroidManifest.xml:27:13-37
+198
+199        <meta-data
+199-->[dev.rikka.shizuku:provider:13.1.5] /home/antigravity/.gradle/caches/8.8/transforms/1e7719ec960556a58379b2dead13a8f9/transformed/provider-13.1.5/AndroidManifest.xml:11:9-13:36
+200            android:name="moe.shizuku.client.V3_SUPPORT"
+200-->[dev.rikka.shizuku:provider:13.1.5] /home/antigravity/.gradle/caches/8.8/transforms/1e7719ec960556a58379b2dead13a8f9/transformed/provider-13.1.5/AndroidManifest.xml:12:13-57
+201            android:value="true" />
+201-->[dev.rikka.shizuku:provider:13.1.5] /home/antigravity/.gradle/caches/8.8/transforms/1e7719ec960556a58379b2dead13a8f9/transformed/provider-13.1.5/AndroidManifest.xml:13:13-33
+202
+203        <receiver
+203-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/antigravity/.gradle/caches/8.8/transforms/2af3726393c45b0899fde7f99f34098d/transformed/profileinstaller-1.3.1/AndroidManifest.xml:34:9-52:20
+204            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+204-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/antigravity/.gradle/caches/8.8/transforms/2af3726393c45b0899fde7f99f34098d/transformed/profileinstaller-1.3.1/AndroidManifest.xml:35:13-76
+205            android:directBootAware="false"
+205-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/antigravity/.gradle/caches/8.8/transforms/2af3726393c45b0899fde7f99f34098d/transformed/profileinstaller-1.3.1/AndroidManifest.xml:36:13-44
+206            android:enabled="true"
+206-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/antigravity/.gradle/caches/8.8/transforms/2af3726393c45b0899fde7f99f34098d/transformed/profileinstaller-1.3.1/AndroidManifest.xml:37:13-35
+207            android:exported="true"
+207-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/antigravity/.gradle/caches/8.8/transforms/2af3726393c45b0899fde7f99f34098d/transformed/profileinstaller-1.3.1/AndroidManifest.xml:38:13-36
+208            android:permission="android.permission.DUMP" >
+208-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/antigravity/.gradle/caches/8.8/transforms/2af3726393c45b0899fde7f99f34098d/transformed/profileinstaller-1.3.1/AndroidManifest.xml:39:13-57
+209            <intent-filter>
+209-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/antigravity/.gradle/caches/8.8/transforms/2af3726393c45b0899fde7f99f34098d/transformed/profileinstaller-1.3.1/AndroidManifest.xml:40:13-42:29
+210                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+210-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/antigravity/.gradle/caches/8.8/transforms/2af3726393c45b0899fde7f99f34098d/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:17-91
+210-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/antigravity/.gradle/caches/8.8/transforms/2af3726393c45b0899fde7f99f34098d/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:25-88
+211            </intent-filter>
+212            <intent-filter>
+212-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/antigravity/.gradle/caches/8.8/transforms/2af3726393c45b0899fde7f99f34098d/transformed/profileinstaller-1.3.1/AndroidManifest.xml:43:13-45:29
+213                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+213-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/antigravity/.gradle/caches/8.8/transforms/2af3726393c45b0899fde7f99f34098d/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:17-85
+213-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/antigravity/.gradle/caches/8.8/transforms/2af3726393c45b0899fde7f99f34098d/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:25-82
+214            </intent-filter>
+215            <intent-filter>
+215-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/antigravity/.gradle/caches/8.8/transforms/2af3726393c45b0899fde7f99f34098d/transformed/profileinstaller-1.3.1/AndroidManifest.xml:46:13-48:29
+216                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+216-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/antigravity/.gradle/caches/8.8/transforms/2af3726393c45b0899fde7f99f34098d/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:17-88
+216-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/antigravity/.gradle/caches/8.8/transforms/2af3726393c45b0899fde7f99f34098d/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:25-85
+217            </intent-filter>
+218            <intent-filter>
+218-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/antigravity/.gradle/caches/8.8/transforms/2af3726393c45b0899fde7f99f34098d/transformed/profileinstaller-1.3.1/AndroidManifest.xml:49:13-51:29
+219                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+219-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/antigravity/.gradle/caches/8.8/transforms/2af3726393c45b0899fde7f99f34098d/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:17-95
+219-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/antigravity/.gradle/caches/8.8/transforms/2af3726393c45b0899fde7f99f34098d/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:25-92
+220            </intent-filter>
+221        </receiver>
+222    </application>
+223
+224</manifest>
