@@ -85,7 +85,7 @@ All commands use the configurable prefix (default: `.`). In **private mode**, co
 | `.pdl <post-url>` | Download post/carousel media items directly via `@postfetch/core` |
 | `.pdlzip <post-url>` | Download post/carousel items as a single ZIP archive |
 | `.mp3 <url>` | Extract MP3 audio from any video or audio URL |
-| `.song <query>` | Download audio from SoundCloud, Apple Music, or Deezer |
+| `.song <query>` | Search Spotify and send the MP3; falls back to `.play` |
 | `.gitdl <github-url>` | Download GitHub repository as a ZIP archive |
 | `.mfdl <mediafire-url>` | Resolve and download MediaFire files directly |
 | `.ig <username\|url>` | Fetch Instagram user profile or download post/carousel (aliases: `.insta`, `.instagram`) |
@@ -228,7 +228,7 @@ URLs containing picture posts or carousels (e.g. Instagram `/p/`, TikTok `/photo
 | `.define <word>` | Dictionary definition lookup |
 | `.pwned <password>` | Check if password has been leaked in breaches |
 | `.qr <text>` | Generate QR code image |
-| `.readqr` (reply image) | Read and decode QR code from image |
+| `.readqr` (reply image) | Read a QR code from an image (same as `.qr read`) |
 | `.url` (reply media) | Upload media to temp URL host |
 | `.shorten <url>` | Shorten long URL using TinyURL / is.gd (`.tinyurl` / `.shorturl`) |
 | `.news [topic]` | Top news headlines by topic or global top news |
@@ -254,18 +254,23 @@ URLs containing picture posts or carousels (e.g. Instagram `/p/`, TikTok `/photo
 | `.restart` | Restart Al-Jin server process (owner only) |
 | `.help` / `.menu` | Render command help menu |
 
-## 🎨 Themes, Wallpapers & Chat Bubbles
+## 🎨 Chat themes and profile picture
+
+A chat theme changes what **everyone** in the chat sees. In groups only admins (or the owner) can change it; in private chats only the owner. If only admins can edit the group info, the bot must be an admin.
 
 | Command | Description |
 |---|---|
-| `.theme1` ... `.theme10` | Set chat theme preset (1-10) |
-| `.reset theme` / `.resettheme` | Reset chat theme to default |
-| `.wp1` ... `.wp10` | Set/preview chat wallpaper preset (1-10) |
-| `.wp` (reply image) | Set replied photo as custom chat wallpaper |
-| `.dp` (reply image) | Set replied photo as profile photo (DP) |
-| `.reset wp` / `.resetwp` | Reset chat wallpaper to default |
-| `.chatbubble1` ... `.chatbubble10` | Set chat bubble color style preset (1-10) |
-| `.reset bubble` / `.resetbubble` | Reset chat bubble style to default |
+| `.wp` | Show the theme menu with all names |
+| `.wp1` ... `.wp10` | Set a preset wallpaper |
+| `.wp` (reply image) | Set the replied photo as the wallpaper |
+| `.wp color <name>` | Set the chat colors, e.g. `.wp color Royal-Blue` |
+| `.wp solid <#hex> [#dark-hex]` | One-color wallpaper, optionally another color for dark mode |
+| `.wp stock <name>` | WhatsApp's own picture, e.g. `.wp stock sunset` |
+| `.wp anim <name>` | `gradient`, `iridescent`, `aurora` or `lavaLamp` |
+| `.reset wp` / `.resetwp` | Remove the theme |
+| `.dp` (reply image) | Set the replied photo as the profile picture |
+
+WhatsApp Web does not show themes, and accounts without shared themes keep their old look.
 
 ---
 
@@ -356,7 +361,7 @@ These use a spare Instagram account's session: `.setvar IG_SESSIONID <cookie>`.
 |---|---|
 | `.trb` (`.transcribe`) | Reply to a voice note, audio or video → the speech as text |
 | `.trt <language>` | Reply to audio/video → transcript plus translation; replying to a text message translates it |
-| `.subtitle` (`.st`, `.subs`) | Reply to a video → speech is transcribed and burned in as subtitles. See [SUBTITLES.md](../SUBTITLES.md) |
+| `.subtitle` (`.st`, `.subs`) | Reply to a video → speech is transcribed and burned in as subtitles. See [SUBTITLES.md](subtitles.md) |
 
 Speech-to-text tries Groq, Gemini, Deepgram and OpenAI in turn; keys are optional but make it faster.
 
@@ -498,3 +503,17 @@ Admin commands need the bot to be a group admin to delete or remove. Admins and 
 | `.tdl` | Owner: `.tdl <t.me link>`, `.tdl <words>`, `.tdl dd 1,2`, `.tdl export`, `.tdl login`, `.tdl update` |
 
 Details: [v2.3.0 notes](./changelog/v2.3.0.md).
+
+---
+
+## 🧩 More commands
+
+| Command | Description |
+|---|---|
+| `.pinchat` / `.unpinchat` | Pin or unpin the chat (owner) |
+| `.relocation` | Same as `.reqlocation` |
+| `.whatanime` (reply image) | Identify an anime scene |
+| `.upload [info\|host]` (reply media) | Upload a file to a host (owner) |
+| `.logging on\|off` | Turn Ghost logging on or off (owner) |
+| `.button <built-in\|baileys\|off\|test>` | Choose the button system (owner) |
+| `.gpu` | Show the server's GPU (owner) |

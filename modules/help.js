@@ -343,6 +343,7 @@ export const REGISTRY = [
       c('.currency'),
       c('.qr <text>'),
       c('.qr read'),
+      c('.readqr (reply image)'),
       c('.define <word>'),
       c('.weather <city>'),
       c('.pwned <password>'),
@@ -488,6 +489,10 @@ export const REGISTRY = [
     commands: [
       c('.wp1 ... .wp10'),
       c('.wp (reply photo)'),
+      c('.wp color <name>'),
+      c('.wp solid <#hex>'),
+      c('.wp stock <name>'),
+      c('.wp anim <name>'),
       c('.dp (reply photo)'),
       c('.reset wp'),
     ],

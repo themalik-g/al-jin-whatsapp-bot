@@ -16,3 +16,8 @@
 - Security problems: use a private security advisory, not a public issue
 
 [← All docs](./README.md)
+
+## Tutorial and updates
+
+- [Video tutorial on YouTube](https://youtu.be/YeDNuSNzdPU?si=4I74g09q88bdbr87)
+- [WhatsApp channel for latest updates](https://whatsapp.com/channel/0029VbDSqdOFy72BrpK1I40c)

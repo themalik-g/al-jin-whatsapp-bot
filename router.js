@@ -559,7 +559,7 @@ export async function dispatch(sock, update, sessionId = 'main') {
 
       const KNOWN = new Set([...CRITICAL_COMMANDS, ...EPHOTO_LIST,
         'dl', 'download', 'mp3', 'songinfo', 'help', 'menu', 'ping', 'usermanual',
-        'currency', 'qr', 'define', 'weather', 'pwned', 'owner', 'script', 'repo',
+        'currency', 'qr', 'readqr', 'define', 'weather', 'pwned', 'owner', 'script', 'repo',
         'book', 'books', 'img', 'image', 'movie', 'lyrics', 'ppt', 'couplepp',
         'welcome', 'goodbye', 'getpp', 'ig', 'insta', 'instagram', 'tiktok', 'fb',
         'igpost', 'tiktokpost', 'fbpost', 'pdl', 'pdlzip', 'postdl',
@@ -884,6 +884,7 @@ export async function dispatch(sock, update, sessionId = 'main') {
           case 'kb': case 'kbstart': await kbstartCommand(csock, chat, msg, rest); break;
           case 'currency': await currencyCommand(csock, chat, msg, rest); break;
           case 'qr': await qrCommand(csock, chat, msg, rest); break;
+          case 'readqr': await qrCommand(csock, chat, msg, ['read']); break;
           case 'define': await defineCommand(csock, chat, msg, rest); break;
           case 'weather': await weatherCommand(csock, chat, msg, rest); break;
           case 'shorten':

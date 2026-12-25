@@ -38,6 +38,6 @@ Default prefix `.` (change it with `.prefix`). For syntax and examples see the [
 | **Web Utilities** | `.translate`, `.currency`, `.weather`, `.crypto`, `.define`, `.urban`, `.wiki`, `.news`, `.github`, `.npm`, `.whois`, `.shorten`, `.speedtest`, `.tempmail`, `.web2img` |
 | **Islamic Tools** | `.prayertimes`, `.quran`, `.sora`, `.para`, `.bukhari`, `.muslim`, `.hadeessearch`, `.islamsearch` |
 | **Text Effects** | `.textmaker`, `.neon`, `.glitch`, `.3dgold`, `.marvel`, `.cyberpunk`, `.naruto`, and 40+ more |
-| **Wallpapers & Profile** | `.wp1`–`.wp10`, `.dp`, `.getpp`, `.fulldp`, `.hddp`, `.getjid` |
+| **Chat themes & Profile** | `.wp`, `.wp1`–`.wp10`, `.resetwp`, `.dp`, `.getpp`, `.fulldp`, `.hddp`, `.getjid` |
 
 **Full command reference:** [docs/whatsapp-bot-commands.md](./whatsapp-bot-commands.md)

@@ -1,6 +1,7 @@
 // ---------------------------------------------
 //  Al-Jin · modules/x-music.js
 //  .spotify <song>   — track card + MP3 from a Spotify-style search API
+//  .song <song>      — Spotify first, then .play
 //  .alexa <song>     — "play this" with a YouTube-music API
 //  Each command tries its own API first, then the other one, then Al-Jin's
 //  built-in YouTube downloader (.play), so a dead API never ends in an error.
@@ -90,6 +91,11 @@ async function run(sock, chat, msg, args, name, chain) {
 export const spotify = safe('spotify', (sock, chat, msg, args) => run(sock, chat, msg, args, 'spotify', [
     ['spotify api', fromSpotifyApi, 'spotify'],
     ['youtube api', fromYoutubeApi, 'youtube'],
+]));
+
+// .song: Spotify first, then run() falls back to .play
+export const song = safe('song', (sock, chat, msg, args) => run(sock, chat, msg, args, 'song', [
+    ['spotify api', fromSpotifyApi, 'spotify'],
 ]));
 
 export const alexa = safe('alexa', (sock, chat, msg, args) => run(sock, chat, msg, args, 'alexa', [
