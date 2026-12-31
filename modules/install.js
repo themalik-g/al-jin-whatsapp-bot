@@ -10,6 +10,7 @@ import { getPrefix } from '../core/settings.js';
 const ALIAS = {
   powerpoint: 'ppt', slides: 'ppt', pptx: 'ppt',
   movies: 'movie', series: 'movie', film: 'movie',
+  forensics: 'forensic', metadata: 'forensic', exif: 'forensic',
   readtext: 'ocr', tesseract: 'ocr',
   qr: 'barcode', bwip: 'barcode',
   ephoto: 'textfx', textmaker: 'textfx', mumaker: 'textfx', logo: 'textfx',
