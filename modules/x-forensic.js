@@ -1,6 +1,6 @@
 // ─────────────────────────────────────────────
 // Al-Jin · modules/x-forensic.js
-// .forensic [json] — reply to a file/photo/video/audio. Owner only (reports can contain GPS).
+// .forensic [json|full] — reply to a file/photo/video/audio. Owner only (reports can contain GPS).
 // ─────────────────────────────────────────────
 import fs from 'node:fs';
 import path from 'node:path';
@@ -9,7 +9,10 @@ import { pipeline } from 'node:stream/promises';
 import { downloadContentFromMessage } from '@whiskeysockets/baileys';
 import { resolveMedia } from './media-tools.js';
 import { analyzeFile } from '../lib/forensic.js';
-import { ffprobePath } from '../lib/ffmpeg-resolver.js';
+import { crossCheck, preview, aiAnalysis, markdown } from '../lib/forensic-report.js';
+import { smartChat } from '../lib/llm.js';
+import { aiKey } from '../lib/ai.js';
+import { ffmpegPath, ffprobePath } from '../lib/ffmpeg-resolver.js';
 import { tryLoadPackage, pickDefault } from '../lib/optional-pkgs.js';
 import { reply, prefix, bytesToSize, safe, contextOf } from '../lib/x.js';
 
@@ -77,7 +80,17 @@ export const forensic = safe('forensic', async (sock, chat, msg, args) => {
     // time of the message that carried the file, when it is the command's own message
     if (!contextOf(msg)?.quotedMessage && msg.messageTimestamp) r.messageTime = new Date(Number(msg.messageTimestamp) * 1000).toISOString();
 
-    if (String(args[0] || '').toLowerCase() === 'json') {
+    const mode = String(args[0] || '').toLowerCase();
+    if (mode === 'full') {
+      await reply(sock, chat, msg, '⏳ Building the full report. A small copy of the picture and its metadata will be sent to the AI service.');
+      const small = r.kind === 'image' || r.kind === 'video' ? await preview(ffmpegPath, file, `${file}.jpg`) : null;
+      const ai = await aiAnalysis(r, small, { geminiKey: aiKey('GEMINI_API_KEY'), model: aiKey('GEMINI_MODEL'), smartChat });
+      return sock.sendMessage(chat, {
+        document: Buffer.from(markdown(r, crossCheck(r), ai)), mimetype: 'text/markdown',
+        fileName: `forensic_${r.hashes.sha256.slice(0, 12)}.md`, caption: `🔬 Full report · AI: ${ai.by}`,
+      }, { quoted: msg });
+    }
+    if (mode === 'json') {
       return sock.sendMessage(chat, {
         document: Buffer.from(JSON.stringify(r, null, 2)), mimetype: 'application/json',
         fileName: `forensic_${r.hashes.sha256.slice(0, 12)}.json`,
@@ -87,5 +100,6 @@ export const forensic = safe('forensic', async (sock, chat, msg, args) => {
   } finally {
     busy = false;
     fs.rmSync(file, { force: true });
+    fs.rmSync(`${file}.jpg`, { force: true });
   }
 });
