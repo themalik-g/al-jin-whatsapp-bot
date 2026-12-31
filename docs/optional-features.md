@@ -10,6 +10,7 @@ always installed.
 | `movie` | Full movie & series catalogue (public-domain titles work without it) | `.movie`, `.series` | ~90 MB |
 | `ocr` | Offline text-from-image (Gemini OCR works without it) | `.ocr`, `.readtext` | ~250 MB |
 | `barcode` | Barcode / QR maker | `.barcode` | ~25 MB |
+| `forensic` | Deep metadata for `.forensic` (hashes, EXIF, GPS and video checks work without it) | `.forensic` | ~30 MB |
 | `textfx` | Text-effect logos (ephoto360) | `.textmaker`, `.neon`, `.glitch`, … | ~40 MB |
 
 Using one of these commands without the package answers:

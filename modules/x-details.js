@@ -78,6 +78,7 @@ const FUN = [
     ['nom', '😋 Nom', 'Reaction GIF.', ['.nom [@user]']],
 ];
 const TOOLS = [
+    ['forensic', '🔬 File Forensics', 'Reply to a file to get hashes, real file type, camera / GPS / video details and warning signs. Send as a document to keep original metadata.', ['.forensic', '.forensic json'], true],
     ['calc', '🧮 Calculator', 'Safe math: + − × ÷ ^ % ! ( ) sqrt sin cos tan log ln abs round pi e.', ['.calc 12*(3+4)^2']],
     ['color', '🎨 Colour Converter', 'HEX / RGB / HSL / name conversion with a swatch.', ['.color #ff8800', '.color 255 136 0', '.color teal']],
     ['base64', '🔤 Base64', 'Encode or decode text.', ['.base64 enc <text>', '.base64 dec <code>']],

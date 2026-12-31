@@ -33,6 +33,7 @@ const LOADERS = {
     react: () => import('./x-react.js'),
     anim: () => import('./x-anim.js'),
         tdl: () => import('./x-tdl.js'),
+    forensic: () => import('./x-forensic.js'),
     getpn: () => import('./x-getpn.js'),   // ← add
     username: () => import('./username.js'),
 
@@ -121,6 +122,7 @@ const TABLE = [
     ['poke', 'fun', 'poke', 'all'],
     ['wink', 'fun', 'wink', 'all'],
     ['nom', 'fun', 'nom', 'all'],
+    ['forensic', 'forensic', 'forensic', 'owner', 'forensics', 'metadata'],
     // tools (offline)
     ['calc', 'tools', 'calc', 'all', 'calculate'],
     ['color', 'tools', 'color', 'all', 'colour'],
