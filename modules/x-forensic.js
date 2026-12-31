@@ -9,7 +9,7 @@ import { pipeline } from 'node:stream/promises';
 import { downloadContentFromMessage } from '@whiskeysockets/baileys';
 import { resolveMedia } from './media-tools.js';
 import { analyzeFile } from '../lib/forensic.js';
-import { crossCheck, preview, aiAnalysis, markdown } from '../lib/forensic-report.js';
+import { crossCheck, preview, aiAnalysis, markdown, originality, location } from '../lib/forensic-report.js';
 import { smartChat } from '../lib/llm.js';
 import { aiKey } from '../lib/ai.js';
 import { ffmpegPath, ffprobePath } from '../lib/ffmpeg-resolver.js';
@@ -85,9 +85,10 @@ export const forensic = safe('forensic', async (sock, chat, msg, args) => {
       await reply(sock, chat, msg, '⏳ Building the full report. A small copy of the picture and its metadata will be sent to the AI service.');
       const small = r.kind === 'image' || r.kind === 'video' ? await preview(ffmpegPath, file, `${file}.jpg`) : null;
       const ai = await aiAnalysis(r, small, { geminiKey: aiKey('GEMINI_API_KEY'), model: aiKey('GEMINI_MODEL'), smartChat });
+      const verdict = originality(r);
       return sock.sendMessage(chat, {
-        document: Buffer.from(markdown(r, crossCheck(r), ai)), mimetype: 'text/markdown',
-        fileName: `forensic_${r.hashes.sha256.slice(0, 12)}.md`, caption: `🔬 Full report · AI: ${ai.by}`,
+        document: Buffer.from(markdown(r, crossCheck(r), ai, verdict, await location(r))), mimetype: 'text/markdown',
+        fileName: `forensic_${r.hashes.sha256.slice(0, 12)}.md`, caption: `🔬 Originality: ${verdict.verdict}\n📍 Location: ${r.meta.gps ? `${r.meta.gps.lat}, ${r.meta.gps.lon}` : 'not in file'}\nAI: ${ai.by}`,
       }, { quoted: msg });
     }
     if (mode === 'json') {
